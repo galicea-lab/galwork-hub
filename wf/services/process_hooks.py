@@ -1,7 +1,7 @@
 # wf/services/process_hooks.py
 # Słuchacze zdarzeń instancji procesu.
 #
-# Silnik nie wykonuje serviceTask/scriptTask (wf/engine.py), więc integracje,
+# Silnik nie wykonuje serviceTask/scriptTask (wf/engine/runtime.py), więc integracje,
 # które mają zareagować na przebieg procesu (np. moduł edu aktualizuje sprawę
 # w Frappe Education), rejestrują tu funkcję. ProcessService wywołuje
 # słuchaczy PO commicie: błąd integracji nie cofa kroku procesu, tylko trafia

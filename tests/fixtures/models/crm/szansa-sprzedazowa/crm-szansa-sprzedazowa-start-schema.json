@@ -1,0 +1,49 @@
+{
+  "title": "Szansa sprzedaży - start",
+  "type": "object",
+  "properties": {
+    "Szansa": {
+      "type": "object",
+      "title": "Szansa",
+      "properties": {
+        "Kontrahent": {
+          "type": "string",
+          "title": "Kontrahent"
+        },
+        "Osoba kontaktowa": {
+          "type": "string",
+          "title": "Osoba kontaktowa"
+        },
+        "Opis": {
+          "type": "string",
+          "title": "Opis szansy"
+        }
+      }
+    },
+    "Wartość i etap": {
+      "type": "object",
+      "title": "Wartość i etap",
+      "properties": {
+        "Wartość szacunkowa": {
+          "type": "number",
+          "title": "Wartość szacunkowa (PLN)"
+        },
+        "Planowana data zamknięcia": {
+          "type": "string",
+          "title": "Planowana data zamknięcia",
+          "format": "date"
+        }
+      }
+    },
+    "Opieka": {
+      "type": "object",
+      "title": "Opieka",
+      "properties": {
+        "Opiekun": {
+          "type": "string",
+          "title": "Opiekun szansy"
+        }
+      }
+    }
+  }
+}

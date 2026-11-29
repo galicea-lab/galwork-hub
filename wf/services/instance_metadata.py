@@ -112,8 +112,26 @@ def _schema_node(schema: Mapping[str, Any], path: str) -> Mapping[str, Any] | No
     return node if isinstance(node, Mapping) else None
 
 
+# 2026-11-28: etykiety wartości pól list (oneOf const+title), np. status
+# aktu "1" -> "Obowiązujący" - lista rejestru pokazuje etykietę, filtr wartość.
+def _value_labels(node: Mapping[str, Any]) -> dict[str, str]:
+    """{wartość: etykieta} z `oneOf`/`anyOf` (`const` + `title`) albo enum + enumNames."""
+    labels: dict[str, str] = {}
+    options = node.get('oneOf') or node.get('anyOf') or []
+    if isinstance(options, list):
+        for option in options:
+            if isinstance(option, Mapping) and 'const' in option:
+                labels[str(option['const'])] = str(option.get('title') or option['const'])
+    names = node.get('enumNames')
+    values = node.get('enum')
+    if isinstance(values, list) and isinstance(names, list) and len(names) == len(values):
+        for value, name in zip(values, names):
+            labels[str(value)] = str(name)
+    return labels
+
+
 def field_info(spec: Mapping[str, Any] | None) -> list[dict[str, Any]]:
-    """Kolumny listy z opisem z formularzy modelu (tytuł, typ, format, enum)."""
+    """Kolumny listy z opisem z formularzy modelu (tytuł, typ, format, enum, etykiety)."""
     spec = spec or {}
     forms = dict(spec.get('forms') or {})
     start_key = None
@@ -137,11 +155,19 @@ def field_info(spec: Mapping[str, Any] | None) -> list[dict[str, Any]]:
                                 'title': item['path'].rsplit('.', 1)[-1]}
         for schema in schemas:
             node = _schema_node(schema, item['path'])
-            if node is not None:
+            if node is None:
+                continue
+            if 'type' not in info:
                 info['title'] = node.get('title') or info['title']
                 for name in ('type', 'format', 'enum'):
                     if name in node:
                         info[name] = node[name]
+            # 2026-11-29: etykiety szukamy we WSZYSTKICH formularzach - pole
+            # może być zwykłym tekstem w schemacie startowym, a listą (`oneOf`)
+            # w głównym formularzu; wcześniej pierwszy schemat kończył szukanie.
+            labels = _value_labels(node)
+            if labels:
+                info['labels'] = labels
                 break
         result.append(info)
     return result

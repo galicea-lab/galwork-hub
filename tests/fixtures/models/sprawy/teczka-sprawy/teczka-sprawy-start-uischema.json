@@ -1,0 +1,46 @@
+{
+  "ui:order": [
+    "Krótki opis  sprawy",
+    "Dział",
+    "Kategoria spraw",
+    "Dane teczki",
+    "Termin realizacji"
+  ],
+  "Krótki opis  sprawy": {
+    "ui:widget": "textarea"
+  },
+  "Dział": {
+    "ui:widget": "AsyncSelectWidget",
+    "ui:options": {
+      "endpoint": "/v1/wf/dictionaries/dzialy",
+      "sourceName": "Działy"
+    }
+  },
+  "Kategoria spraw": {
+    "ui:widget": "AsyncSelectWidget",
+    "ui:options": {
+      "endpoint": "/v1/wf/dictionaries/kategorie-spraw",
+      "sourceName": "Kategorie spraw"
+    }
+  },
+  "Dane teczki": {
+    "ui:order": [
+      "JRWA",
+      "Kategoria archiwizacji"
+    ],
+    "JRWA": {
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/dictionaries/jrwa",
+        "sourceName": "[EZD] JRWA"
+      }
+    },
+    "Kategoria archiwizacji": {
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/dictionaries/kategoria-archiwizacji",
+        "sourceName": "[EZD] Kategoria archiwizacji"
+      }
+    }
+  }
+}

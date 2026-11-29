@@ -1,12 +1,13 @@
-# 2026-11-15: krok systemowy `edu.studia-studenta` (wf/services/edu_service_tasks.py)
+# 2026-11-15: krok systemowy `edu.studia-studenta` (wf/handlers/edu.py)
 # i etykiety słowników Frappe ze szczegółami. Bez aplikacji (main) i bez Frappe.
 import unittest
 from types import SimpleNamespace
 from unittest import mock
 
 from connector.frappe_education.studia import DaneStudenta, MojeStudia, StatusSemestru, ZapisNaKierunek
-from wf.services import dictionary_service, edu_service_tasks, service_tasks
-from wf.services.service_tasks import ServiceContext, ServiceTaskError
+from wf import handlers
+from wf.handlers import ServiceContext, ServiceTaskError, edu
+from wf.services import dictionary_service
 
 
 def _db(entry):
@@ -33,7 +34,7 @@ def _studia():
 
 class StudySectionsTest(unittest.TestCase):
   def test_selected_enrollment_fills_sections(self):
-    sections = edu_service_tasks.study_sections(_studia(), 'PE-1')
+    sections = edu.study_sections(_studia(), 'PE-1')
     self.assertEqual(sections['DANE STUDENTA']['Imię i nazwisko'], 'Anna Nowak')
     self.assertEqual(sections['DANE STUDENTA']['Adres zamieszkania'], 'ul. Polna 1, Kraków')
     tok = sections['TOK STUDIÓW']
@@ -44,31 +45,31 @@ class StudySectionsTest(unittest.TestCase):
     self.assertEqual(tok['Zasady studiowania'], 'nieodplatne')
 
   def test_second_enrollment_of_same_student(self):
-    tok = edu_service_tasks.study_sections(_studia(), 'PE-2')['TOK STUDIÓW']
+    tok = edu.study_sections(_studia(), 'PE-2')['TOK STUDIÓW']
     self.assertEqual(tok['Kierunek'], 'Zarządzanie')
     self.assertEqual(tok['Zasady studiowania'], 'odplatne')
 
   def test_unknown_enrollment(self):
     with self.assertRaises(ServiceTaskError):
-      edu_service_tasks.study_sections(_studia(), 'PE-9')
+      edu.study_sections(_studia(), 'PE-9')
 
 
 class KindAttributesTest(unittest.TestCase):
   def test_attributes_from_extra(self):
     entry = SimpleNamespace(extra={'adresat': 'dziekan', 'opinia_promotora': True,
                                    'opinia_dyrektora': False, 'opinia_dziekana': True})
-    self.assertEqual(edu_service_tasks.kind_attributes(_db(entry), 'rodzaj-pisma-studenta', 'TZPD'),
+    self.assertEqual(edu.kind_attributes(_db(entry), 'rodzaj-pisma-studenta', 'TZPD'),
                      {'adresat': 'dziekan', 'opinia_promotora': True,
                       'opinia_dyrektora': False, 'opinia_dziekana': True})
 
   def test_missing_attributes_are_cautious(self):
-    attrs = edu_service_tasks.kind_attributes(_db(SimpleNamespace(extra={})), 'x', 'POD')
+    attrs = edu.kind_attributes(_db(SimpleNamespace(extra={})), 'x', 'POD')
     self.assertEqual(attrs, {'opinia_promotora': False,
                              'opinia_dyrektora': True, 'opinia_dziekana': True})
 
   def test_unknown_kind(self):
     with self.assertRaises(ServiceTaskError):
-      edu_service_tasks.kind_attributes(_db(None), 'rodzaj-pisma-studenta', 'XYZ')
+      edu.kind_attributes(_db(None), 'rodzaj-pisma-studenta', 'XYZ')
 
 
 class HandlerTest(unittest.TestCase):
@@ -77,7 +78,7 @@ class HandlerTest(unittest.TestCase):
                           element_id='ServiceTask_dane', name='Pobranie danych studenta', data=data)
 
   def test_registered(self):
-    self.assertIs(service_tasks.get_handler('edu.studia-studenta'), edu_service_tasks.fill_student_data)
+    self.assertIs(handlers.get_handler('edu.studia-studenta'), edu.studia_studenta)
 
   def test_done_with_sections_and_routing(self):
     connector = mock.Mock()
@@ -85,9 +86,9 @@ class HandlerTest(unittest.TestCase):
       {'student': 'EDU-STU-1'} if doctype == 'Program Enrollment' else {'album_number': '12345'})
     entry = SimpleNamespace(extra={'adresat': 'dyrektor', 'opinia_promotora': False,
                                    'opinia_dyrektora': True, 'opinia_dziekana': False})
-    with mock.patch.object(edu_service_tasks, 'get_connector', return_value=connector), \
-         mock.patch.object(edu_service_tasks, 'db_get_moje_studia', return_value=_studia()) as studia:
-      result = edu_service_tasks.fill_student_data(
+    with mock.patch.object(edu, 'get_connector', return_value=connector), \
+         mock.patch.object(edu, 'db_get_moje_studia', return_value=_studia()) as studia:
+      result = edu.studia_studenta(
         self._ctx({'Studia studenta': 'PE-1', 'Rodzaj pisma': 'F-ISS'}, entry))
     studia.assert_called_once_with('12345')
     self.assertTrue(result.completed)
@@ -98,7 +99,7 @@ class HandlerTest(unittest.TestCase):
 
   def test_missing_input(self):
     with self.assertRaises(ServiceTaskError):
-      edu_service_tasks.fill_student_data(self._ctx({'Rodzaj pisma': 'F-ISS'}, None))
+      edu.studia_studenta(self._ctx({'Rodzaj pisma': 'F-ISS'}, None))
 
 
 class FrappeLabelTest(unittest.TestCase):

@@ -66,7 +66,7 @@
         </spiffworkflow:properties>
       </bpmn:extensionElements>
     </bpmn:serviceTask>
-    <bpmn:sequenceFlow id="Flow_1" name="Rejestracja dokumentu" sourceRef="StartEvent_main" targetRef="Service_Dokument" />
+    <bpmn:sequenceFlow id="Flow_Rejestracja_dokumentu" name="Rejestracja dokumentu" sourceRef="StartEvent_main" targetRef="Service_Dokument" />
     <bpmn:serviceTask id="Service_Od" name="Obowiązuje od">
       <bpmn:documentation>data wejścia w życie bieżącej wersji aktu (redakcji). Gdy akt ma oczekującą zmianę (relacja "zmienia" bez tekstu jednolitego), nowa wersja staje się tekstem jednolitym z datą zmiany. Redakcje muszą następować po sobie. Obsługa: galwork-hub wf/services/legal_acts.py.</bpmn:documentation>
       <bpmn:extensionElements>
@@ -100,41 +100,41 @@
         </spiffworkflow:properties>
       </bpmn:extensionElements>
     </bpmn:serviceTask>
-    <bpmn:sequenceFlow id="Flow_1b" sourceRef="Service_Dokument" targetRef="Service_Od" />
-    <bpmn:sequenceFlow id="Flow_1d" sourceRef="Service_Od" targetRef="Service_Relacje" />
-    <bpmn:sequenceFlow id="Flow_1e" sourceRef="Service_Relacje" targetRef="Service_Pieczec" />
-    <bpmn:sequenceFlow id="Flow_1c" sourceRef="Service_Pieczec" targetRef="Task_02" />
-    <bpmn:exclusiveGateway id="Gateway_01" name="Wybór ścieżki (Repozytorium dokumentów)" default="Flow_3" />
-    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_02" targetRef="Gateway_01" />
-    <bpmn:sequenceFlow id="Flow_3" name="Inicjuj zmiany" sourceRef="Gateway_01" targetRef="Task_03" />
-    <bpmn:sequenceFlow id="Flow_5" name="Zmień Status" sourceRef="Gateway_01" targetRef="Task_07">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_5'</bpmn:conditionExpression>
+    <bpmn:sequenceFlow id="Flow_Obowiazuje_od" sourceRef="Service_Dokument" targetRef="Service_Od" />
+    <bpmn:sequenceFlow id="Flow_Zmiany_i_uchylenia_aktow" sourceRef="Service_Od" targetRef="Service_Relacje" />
+    <bpmn:sequenceFlow id="Flow_Pieczec_elektroniczna" sourceRef="Service_Relacje" targetRef="Service_Pieczec" />
+    <bpmn:sequenceFlow id="Flow_Repozytorium_dokumentow" sourceRef="Service_Pieczec" targetRef="Task_02" />
+    <bpmn:exclusiveGateway id="Gateway_01" name="Wybór ścieżki (Repozytorium dokumentów)" default="Flow_Inicjuj_zmiany" />
+    <bpmn:sequenceFlow id="Flow_Wybor_sciezki_Repozytorium_dokumentow" sourceRef="Task_02" targetRef="Gateway_01" />
+    <bpmn:sequenceFlow id="Flow_Inicjuj_zmiany" name="Inicjuj zmiany" sourceRef="Gateway_01" targetRef="Task_03" />
+    <bpmn:sequenceFlow id="Flow_Zmien_Status" name="Zmień Status" sourceRef="Gateway_01" targetRef="Task_07">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_Zmien_Status'</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_6" name="Uchylenie" sourceRef="Gateway_01" targetRef="Task_06">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_6'</bpmn:conditionExpression>
+    <bpmn:sequenceFlow id="Flow_Uchylenie" name="Uchylenie" sourceRef="Gateway_01" targetRef="Task_06">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_Uchylenie'</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_8" name="Zapisz" sourceRef="Gateway_01" targetRef="Task_02">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_8'</bpmn:conditionExpression>
+    <bpmn:sequenceFlow id="Flow_Zapisz" name="Zapisz" sourceRef="Gateway_01" targetRef="Task_02">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_Zapisz'</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_9" name="Ogranicz dostęp" sourceRef="Gateway_01" targetRef="Task_02">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_9'</bpmn:conditionExpression>
+    <bpmn:sequenceFlow id="Flow_Ogranicz_dostep" name="Ogranicz dostęp" sourceRef="Gateway_01" targetRef="Task_02">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_Ogranicz_dostep'</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_10" name="Zapisz zmiany" sourceRef="Task_07" targetRef="Task_02" />
-    <bpmn:exclusiveGateway id="Gateway_02" name="Wybór ścieżki (Zmiany)" default="Flow_12" />
-    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_03" targetRef="Gateway_02" />
-    <bpmn:sequenceFlow id="Flow_12" name="Rejestruj zmiany" sourceRef="Gateway_02" targetRef="Task_02" />
-    <bpmn:sequenceFlow id="Flow_14" name="Do weryfikacji" sourceRef="Gateway_02" targetRef="Task_04">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_14'</bpmn:conditionExpression>
+    <bpmn:sequenceFlow id="Flow_Zapisz_zmiany" name="Zapisz zmiany" sourceRef="Task_07" targetRef="Task_02" />
+    <bpmn:exclusiveGateway id="Gateway_02" name="Wybór ścieżki (Zmiany)" default="Flow_Rejestruj_zmiany" />
+    <bpmn:sequenceFlow id="Flow_Wybor_sciezki_Zmiany" sourceRef="Task_03" targetRef="Gateway_02" />
+    <bpmn:sequenceFlow id="Flow_Rejestruj_zmiany" name="Rejestruj zmiany" sourceRef="Gateway_02" targetRef="Task_02" />
+    <bpmn:sequenceFlow id="Flow_Do_weryfikacji" name="Do weryfikacji" sourceRef="Gateway_02" targetRef="Task_04">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_Do_weryfikacji'</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:exclusiveGateway id="Gateway_03" name="Wybór ścieżki (Weryfikacja)" default="Flow_15" />
-    <bpmn:sequenceFlow id="Flow_16" sourceRef="Task_04" targetRef="Gateway_03" />
-    <bpmn:sequenceFlow id="Flow_15" name="Do uchylenia" sourceRef="Gateway_03" targetRef="Task_05" />
-    <bpmn:sequenceFlow id="Flow_17" name="Akceptacja zmian" sourceRef="Gateway_03" targetRef="Service_Od">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_17'</bpmn:conditionExpression>
+    <bpmn:exclusiveGateway id="Gateway_03" name="Wybór ścieżki (Weryfikacja)" default="Flow_Do_uchylenia" />
+    <bpmn:sequenceFlow id="Flow_Wybor_sciezki_Weryfikacja" sourceRef="Task_04" targetRef="Gateway_03" />
+    <bpmn:sequenceFlow id="Flow_Do_uchylenia" name="Do uchylenia" sourceRef="Gateway_03" targetRef="Task_05" />
+    <bpmn:sequenceFlow id="Flow_Akceptacja_zmian" name="Akceptacja zmian" sourceRef="Gateway_03" targetRef="Service_Od">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_Akceptacja_zmian'</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_18" name="Uchylony" sourceRef="Task_05" targetRef="Task_06" />
+    <bpmn:sequenceFlow id="Flow_Uchylony" name="Uchylony" sourceRef="Task_05" targetRef="Task_06" />
     <bpmn:endEvent id="EndEvent_1" name="Koniec" />
-    <bpmn:sequenceFlow id="Flow_19" sourceRef="Task_06" targetRef="EndEvent_1" />
+    <bpmn:sequenceFlow id="Flow_Koniec" sourceRef="Task_06" targetRef="EndEvent_1" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram_Process_Dokumenty">
     <bpmndi:BPMNPlane id="Plane_Process_Dokumenty" bpmnElement="Process_Dokumenty">
@@ -189,7 +189,7 @@
       <bpmndi:BPMNShape id="Shape_Service_Dokument" bpmnElement="Service_Dokument">
         <dc:Bounds x="260" y="230" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+      <bpmndi:BPMNEdge id="Edge_Flow_Rejestracja_dokumentu" bpmnElement="Flow_Rejestracja_dokumentu">
         <di:waypoint x="178" y="362" />
         <di:waypoint x="178" y="270" />
         <di:waypoint x="260" y="270" />
@@ -206,29 +206,29 @@
       <bpmndi:BPMNShape id="Shape_Service_Pieczec" bpmnElement="Service_Pieczec">
         <dc:Bounds x="430" y="230" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Edge_Flow_1b" bpmnElement="Flow_1b">
+      <bpmndi:BPMNEdge id="Edge_Flow_Obowiazuje_od" bpmnElement="Flow_Obowiazuje_od">
         <di:waypoint x="310" y="230" />
         <di:waypoint x="310" y="140" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_1d" bpmnElement="Flow_1d">
+      <bpmndi:BPMNEdge id="Edge_Flow_Zmiany_i_uchylenia_aktow" bpmnElement="Flow_Zmiany_i_uchylenia_aktow">
         <di:waypoint x="360" y="100" />
         <di:waypoint x="430" y="100" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_1e" bpmnElement="Flow_1e">
+      <bpmndi:BPMNEdge id="Edge_Flow_Pieczec_elektroniczna" bpmnElement="Flow_Pieczec_elektroniczna">
         <di:waypoint x="480" y="140" />
         <di:waypoint x="480" y="230" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_1c" bpmnElement="Flow_1c">
+      <bpmndi:BPMNEdge id="Edge_Flow_Repozytorium_dokumentow" bpmnElement="Flow_Repozytorium_dokumentow">
         <di:waypoint x="530" y="270" />
         <di:waypoint x="600" y="270" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+      <bpmndi:BPMNEdge id="Edge_Flow_Wybor_sciezki_Repozytorium_dokumentow" bpmnElement="Flow_Wybor_sciezki_Repozytorium_dokumentow">
         <di:waypoint x="650" y="310" />
         <di:waypoint x="650" y="333" />
         <di:waypoint x="625" y="333" />
         <di:waypoint x="625" y="355" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+      <bpmndi:BPMNEdge id="Edge_Flow_Inicjuj_zmiany" bpmnElement="Flow_Inicjuj_zmiany">
         <di:waypoint x="640" y="390" />
         <di:waypoint x="690" y="390" />
         <di:waypoint x="690" y="700" />
@@ -237,7 +237,7 @@
           <dc:Bounds x="665" y="525" width="67" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+      <bpmndi:BPMNEdge id="Edge_Flow_Zmien_Status" bpmnElement="Flow_Zmien_Status">
         <di:waypoint x="630" y="360" />
         <di:waypoint x="710" y="360" />
         <di:waypoint x="710" y="380" />
@@ -246,7 +246,7 @@
           <dc:Bounds x="695" y="363" width="66" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6">
+      <bpmndi:BPMNEdge id="Edge_Flow_Uchylenie" bpmnElement="Flow_Uchylenie">
         <di:waypoint x="625" y="405" />
         <di:waypoint x="625" y="830" />
         <di:waypoint x="930" y="830" />
@@ -254,7 +254,7 @@
           <dc:Bounds x="743" y="816" width="49" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_8" bpmnElement="Flow_8">
+      <bpmndi:BPMNEdge id="Edge_Flow_Zapisz" bpmnElement="Flow_Zapisz">
         <di:waypoint x="625" y="355" />
         <di:waypoint x="625" y="333" />
         <di:waypoint x="650" y="333" />
@@ -263,7 +263,7 @@
           <dc:Bounds x="615" y="315" width="33" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_9" bpmnElement="Flow_9">
+      <bpmndi:BPMNEdge id="Edge_Flow_Ogranicz_dostep" bpmnElement="Flow_Ogranicz_dostep">
         <di:waypoint x="625" y="355" />
         <di:waypoint x="625" y="333" />
         <di:waypoint x="650" y="333" />
@@ -272,7 +272,7 @@
           <dc:Bounds x="591" y="315" width="81" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_10" bpmnElement="Flow_10">
+      <bpmndi:BPMNEdge id="Edge_Flow_Zapisz_zmiany" bpmnElement="Flow_Zapisz_zmiany">
         <di:waypoint x="840" y="320" />
         <di:waypoint x="840" y="270" />
         <di:waypoint x="700" y="270" />
@@ -280,20 +280,20 @@
           <dc:Bounds x="786" y="288" width="71" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_13" bpmnElement="Flow_13">
+      <bpmndi:BPMNEdge id="Edge_Flow_Wybor_sciezki_Zmiany" bpmnElement="Flow_Wybor_sciezki_Zmiany">
         <di:waypoint x="870" y="660" />
         <di:waypoint x="870" y="608" />
         <di:waypoint x="940" y="608" />
         <di:waypoint x="940" y="265" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_12" bpmnElement="Flow_12">
+      <bpmndi:BPMNEdge id="Edge_Flow_Rejestruj_zmiany" bpmnElement="Flow_Rejestruj_zmiany">
         <di:waypoint x="915" y="240" />
         <di:waypoint x="700" y="240" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="758" y="221" width="82" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_14" bpmnElement="Flow_14">
+      <bpmndi:BPMNEdge id="Edge_Flow_Do_weryfikacji" bpmnElement="Flow_Do_weryfikacji">
         <di:waypoint x="965" y="240" />
         <di:waypoint x="1000" y="240" />
         <di:waypoint x="1000" y="510" />
@@ -302,11 +302,11 @@
           <dc:Bounds x="974" y="380" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_16" bpmnElement="Flow_16">
+      <bpmndi:BPMNEdge id="Edge_Flow_Wybor_sciezki_Weryfikacja" bpmnElement="Flow_Wybor_sciezki_Weryfikacja">
         <di:waypoint x="1073" y="470" />
         <di:waypoint x="1073" y="385" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_15" bpmnElement="Flow_15">
+      <bpmndi:BPMNEdge id="Edge_Flow_Do_uchylenia" bpmnElement="Flow_Do_uchylenia">
         <di:waypoint x="1098" y="360" />
         <di:waypoint x="1133" y="360" />
         <di:waypoint x="1133" y="380" />
@@ -315,7 +315,7 @@
           <dc:Bounds x="1084" y="335" width="64" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_17" bpmnElement="Flow_17">
+      <bpmndi:BPMNEdge id="Edge_Flow_Akceptacja_zmian" bpmnElement="Flow_Akceptacja_zmian">
         <di:waypoint x="1073" y="335" />
         <di:waypoint x="1073" y="30" />
         <di:waypoint x="310" y="30" />
@@ -324,7 +324,7 @@
           <dc:Bounds x="650" y="12" width="86" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_18" bpmnElement="Flow_18">
+      <bpmndi:BPMNEdge id="Edge_Flow_Uchylony" bpmnElement="Flow_Uchylony">
         <di:waypoint x="1310" y="424" />
         <di:waypoint x="1310" y="500" />
         <di:waypoint x="1145" y="500" />
@@ -335,7 +335,7 @@
           <dc:Bounds x="1042" y="710" width="46" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_19" bpmnElement="Flow_19">
+      <bpmndi:BPMNEdge id="Edge_Flow_Koniec" bpmnElement="Flow_Koniec">
         <di:waypoint x="1030" y="830" />
         <di:waypoint x="1073" y="830" />
         <di:waypoint x="1073" y="880" />

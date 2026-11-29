@@ -1,0 +1,32 @@
+{
+  "ui:order": [
+    "Nazwa projektu",
+    "Definicja"
+  ],
+  "Nazwa projektu": {
+    "ui:help": "Pełna nazwa projektu - trafia też do tytułu sprawy i do zarządzenia eksploatacyjnego."
+  },
+  "Definicja": {
+    "ui:order": [
+      "Cel projektu",
+      "Kierownik projektu",
+      "Termin"
+    ],
+    "Cel projektu": {
+      "ui:widget": "textarea",
+      "ui:help": "Po co projekt powstaje - jednym akapitem; resztę planu uzupełnia krok „Inicjowanie projektu”."
+    },
+    "Kierownik projektu": {
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/users",
+        "sourceName": "<Użytkownicy i grupy>",
+        "sourceType": "Kartoteka Użytkowników"
+      },
+      "ui:help": "Osoba prowadząca projekt - do niej trafiają zadania planowania i realizacji."
+    },
+    "Termin": {
+      "ui:help": "Termin zakończenia projektu (opcjonalny na starcie)."
+    }
+  }
+}

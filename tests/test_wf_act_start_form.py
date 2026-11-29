@@ -52,6 +52,36 @@ class ActStartFormTest(_Base):
         version = self.db.query(DocumentVersion).one()
         self.assertEqual(version.effective_from, datetime.date(2026, 3, 1))
 
+    # 2026-11-27: sprawa bez daty (np. sprzed wymagania w formularzu albo start
+    # z pominięciem walidacji) czeka na dane z polem z formularza modelu
+    def test_instance_without_date_asks_for_it_with_form_schema(self):
+        from wf.models import ProcessModelVersion
+        from wf.services.process_service import get_service
+        service = get_service()
+        version = self.db.query(ProcessModelVersion).one()
+        instance = service.start_instance(
+            self.db, version, title='Zarządzenie 12/2026', business_key=None,
+            data={'Tytuł dokumentu': 'O cyfryzacji', 'Czy opieczętować elektronicznie?': False},
+            actor=self.current_user)
+        self.assertEqual(self.upload(str(instance.id), role='main').status_code, 201)
+        woken = self.client.post(f'/v1/wf/process-instances/{instance.id}/wake').json()
+        [field] = woken['input_request']['fields']
+        self.assertEqual(field['key'], 'Obowiązuje od')
+        self.assertEqual((field['json_schema']['type'], field['json_schema']['format']), ('string', 'date'))
+        self.assertIn('ui:help', field['ui_schema'])
+        self.assertFalse(any(k.startswith('x-') for k in field['json_schema']))
+        self.assertIsNone(woken['next_wakeup_at'])
+
+        url = f'/v1/wf/process-instances/{instance.id}/input'
+        self.assertEqual(self.client.post(url, json={'data': {'Obowiązuje od': '2026-13-45'}}).status_code, 422)
+        done = self.client.post(url, json={'data': {'Obowiązuje od': '2026-03-01'}}).json()
+        self.assertIsNone(done['input_request'])
+        self.assertEqual([t.name for t in self.open_tasks(str(instance.id))], ['Repozytorium dokumentów'])
+
+        # bez prawa do działania na sprawie - 403
+        self.as_other()
+        self.assertEqual(self.client.post(url, json={'data': {'Obowiązuje od': '2026-03-01'}}).status_code, 403)
+
 
 if __name__ == '__main__':
     unittest.main()

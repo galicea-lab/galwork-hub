@@ -1,4 +1,4 @@
-# wf/decisions.py
+# wf/engine/decisions.py
 # coding: utf-8
 """
 Decyzje gatewayów wyliczane z BPMN (bez kodu per definicja).

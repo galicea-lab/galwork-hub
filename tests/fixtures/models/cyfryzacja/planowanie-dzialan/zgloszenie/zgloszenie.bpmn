@@ -5,21 +5,21 @@
     <bpmn:userTask id="Task_01" name="Zgłoszenie" />
     <bpmn:userTask id="Task_03" name="Zaakceptowane" />
     <bpmn:userTask id="Task_04" name="Anulowane" />
-    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_main" targetRef="Task_01" />
-    <bpmn:sequenceFlow id="Flow_2" name="Zgłoś" sourceRef="Task_01" targetRef="Task_02" />
-    <bpmn:exclusiveGateway id="Gateway_01" name="Wybór ścieżki (W trakcie analizy)" default="Flow_3" />
-    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_02" targetRef="Gateway_01" />
-    <bpmn:sequenceFlow id="Flow_3" name="Zatwierdź do realizacji" sourceRef="Gateway_01" targetRef="Task_03" />
-    <bpmn:sequenceFlow id="Flow_5" name="Odrzucenie" sourceRef="Gateway_01" targetRef="Task_04">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_5'</bpmn:conditionExpression>
+    <bpmn:sequenceFlow id="Flow_Zgloszenie" sourceRef="StartEvent_main" targetRef="Task_01" />
+    <bpmn:sequenceFlow id="Flow_Zglos" name="Zgłoś" sourceRef="Task_01" targetRef="Task_02" />
+    <bpmn:exclusiveGateway id="Gateway_01" name="Wybór ścieżki (W trakcie analizy)" default="Flow_Zatwierdz_do_realizacji" />
+    <bpmn:sequenceFlow id="Flow_Wybor_sciezki_W_trakcie_analizy" sourceRef="Task_02" targetRef="Gateway_01" />
+    <bpmn:sequenceFlow id="Flow_Zatwierdz_do_realizacji" name="Zatwierdź do realizacji" sourceRef="Gateway_01" targetRef="Task_03" />
+    <bpmn:sequenceFlow id="Flow_Odrzucenie" name="Odrzucenie" sourceRef="Gateway_01" targetRef="Task_04">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_Odrzucenie'</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:endEvent id="EndEvent_1" name="Koniec" />
-    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_03" targetRef="EndEvent_1" />
+    <bpmn:sequenceFlow id="Flow_Koniec" sourceRef="Task_03" targetRef="EndEvent_1" />
     <bpmn:endEvent id="EndEvent_2" name="Koniec" />
-    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_04" targetRef="EndEvent_2" />
+    <bpmn:sequenceFlow id="Flow_Anulowane_Koniec" sourceRef="Task_04" targetRef="EndEvent_2" />
     <bpmn:userTask id="Task_02" name="W trakcie analizy">
-      <bpmn:incoming>Flow_2</bpmn:incoming>
-      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:incoming>Flow_Zglos</bpmn:incoming>
+      <bpmn:outgoing>Flow_Wybor_sciezki_W_trakcie_analizy</bpmn:outgoing>
     </bpmn:userTask>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram_Process_Zgloszenie">
@@ -60,11 +60,11 @@
       <bpmndi:BPMNShape id="Activity_0shsx2f_di" bpmnElement="Task_02">
         <dc:Bounds x="380" y="210" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+      <bpmndi:BPMNEdge id="Edge_Flow_Zgloszenie" bpmnElement="Flow_Zgloszenie">
         <di:waypoint x="196" y="90" />
         <di:waypoint x="250" y="90" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+      <bpmndi:BPMNEdge id="Edge_Flow_Zglos" bpmnElement="Flow_Zglos">
         <di:waypoint x="300" y="130" />
         <di:waypoint x="300" y="180" />
         <di:waypoint x="430" y="180" />
@@ -73,13 +73,13 @@
           <dc:Bounds x="434" y="188" width="28" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+      <bpmndi:BPMNEdge id="Edge_Flow_Wybor_sciezki_W_trakcie_analizy" bpmnElement="Flow_Wybor_sciezki_W_trakcie_analizy">
         <di:waypoint x="480" y="250" />
         <di:waypoint x="588" y="250" />
         <di:waypoint x="588" y="196" />
         <di:waypoint x="695" y="196" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+      <bpmndi:BPMNEdge id="Edge_Flow_Zatwierdz_do_realizacji" bpmnElement="Flow_Zatwierdz_do_realizacji">
         <di:waypoint x="720" y="171" />
         <di:waypoint x="720" y="100" />
         <di:waypoint x="900" y="100" />
@@ -87,7 +87,7 @@
           <dc:Bounds x="677" y="121" width="63" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+      <bpmndi:BPMNEdge id="Edge_Flow_Odrzucenie" bpmnElement="Flow_Odrzucenie">
         <di:waypoint x="720" y="221" />
         <di:waypoint x="720" y="307" />
         <di:waypoint x="920" y="307" />
@@ -95,11 +95,11 @@
           <dc:Bounds x="705" y="253" width="57" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6">
+      <bpmndi:BPMNEdge id="Edge_Flow_Koniec" bpmnElement="Flow_Koniec">
         <di:waypoint x="1000" y="100" />
         <di:waypoint x="1040" y="100" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_7" bpmnElement="Flow_7">
+      <bpmndi:BPMNEdge id="Edge_Flow_Anulowane_Koniec" bpmnElement="Flow_Anulowane_Koniec">
         <di:waypoint x="1020" y="307" />
         <di:waypoint x="1082" y="307" />
       </bpmndi:BPMNEdge>

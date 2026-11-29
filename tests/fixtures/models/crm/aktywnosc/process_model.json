@@ -1,0 +1,42 @@
+{
+    "description": "Dziennik kontaktów: rejestracja aktywności (telefon, spotkanie, e-mail, oferta) i karta wpisu w rejestrze.",
+    "display_name": "Aktywność CRM",
+    "exception_notification_addresses": [],
+    "fault_or_suspend_on_exception": "fault",
+    "metadata_extraction_paths": [
+        {
+            "key": "data",
+            "path": "Aktywność.Data"
+        },
+        {
+            "key": "typ",
+            "path": "Aktywność.Typ"
+        },
+        {
+            "key": "kontrahent",
+            "path": "Aktywność.Kontrahent"
+        },
+        {
+            "key": "opis",
+            "path": "Aktywność.Opis"
+        },
+        {
+            "key": "opiekun",
+            "path": "Opieka.Opiekun"
+        },
+        {
+            "key": "nastepny_krok",
+            "path": "Aktywność.Następny krok"
+        }
+    ],
+    "primary_file_name": "crm-aktywnosc.bpmn",
+    "primary_process_id": "Process_Crm_Aktywnosc",
+    "key": "crm-aktywnosc",
+    "galwork": {
+        "start_groups": [
+            "crm"
+        ],
+        "record_step": "Rejestr aktywności",
+        "edit_step": "Rejestracja aktywności"
+    }
+}

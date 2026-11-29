@@ -1,0 +1,213 @@
+{
+  "ui:order": [
+    "Nazwa projektu",
+    "Definicja",
+    "Kto akceptuje rozpoczęcie projektu",
+    "Kto akceptuje ropoczęcie wdrożenia",
+    "Efekty",
+    "Obsługa serwiowa",
+    "Ramowy plan projektu",
+    "Lista działań",
+    "Zakupy planowane w ramach projektu",
+    "Lista przetargów",
+    "Finansowanie",
+    "link Azure DevOps",
+    "Zespół Ms Teams",
+    "link Gitlab",
+    "PSP / nadrzedny projekt"
+  ],
+  "Definicja": {
+    "ui:order": [
+      "Cel projektu",
+      "Projekt nadrzędny",
+      "Termin",
+      "Kierownik projektu",
+      "Uczestnicy",
+      "Wydatki według planu",
+      "Budżet",
+      "Planowana pracochłonność"
+    ],
+    "Cel projektu": {
+      "ui:widget": "textarea"
+    },
+    "Wydatki według planu": {
+      "ui:readonly": true
+    },
+    "Budżet": {
+      "ui:help": "Wydatki zatwierdzone",
+      "ui:readonly": true
+    },
+    "Planowana pracochłonność": {
+      "ui:readonly": true
+    },
+    "Projekt nadrzędny": {
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/dictionaries/projekty",
+        "sourceName": "[P]PROJEKTY",
+        "sourceType": "Baza MSSQL"
+      }
+    },
+    "Kierownik projektu": {
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/users",
+        "sourceName": "<Użytkownicy i grupy>",
+        "sourceType": "Kartoteka Użytkowników"
+      }
+    },
+    "Uczestnicy": {
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/users",
+        "sourceName": "<Użytkownicy i grupy>",
+        "sourceType": "Kartoteka Użytkowników"
+      }
+    }
+  },
+  "Kto akceptuje ropoczęcie wdrożenia": {
+    "ui:help": "Można wdrażać?",
+    "ui:widget": "AsyncSelectWidget",
+    "ui:options": {
+      "endpoint": "/v1/wf/users",
+      "sourceName": "<Użytkownicy i grupy>",
+      "sourceType": "Kartoteka Użytkowników"
+    }
+  },
+  "Efekty": {
+    "ui:order": [
+      "Opis",
+      "Link",
+      "Dokumentacja"
+    ],
+    "Opis": {
+      "ui:widget": "textarea"
+    },
+    "Link": {
+      "ui:help": "Odniesienie do programu / strony..."
+    }
+  },
+  "Obsługa serwiowa": {
+    "ui:options": {
+      "addable": false,
+      "removable": false
+    },
+    "ui:readonly": true
+  },
+  "Ramowy plan projektu": {
+    "items": {
+      "ui:order": [
+        "Termin",
+        "Kamień milowy",
+        "Element nadrzędny - do usunięcia",
+        "Pracochłonność",
+        "Etap / cel (definicja PSP)",
+        "Element PSP",
+        "Opis skrócony do 20 znaków"
+      ],
+      "Etap / cel (definicja PSP)": {
+        "ui:readonly": true
+      },
+      "Opis skrócony do 20 znaków": {
+        "ui:readonly": true
+      }
+    },
+    "ui:options": {
+      "addable": true
+    },
+    "ui:help": "Plan ramowy obejmuje środki na realizację (budżet)._x000d_\nJest to struktura tworząca Plan Strategiczny Projektu (PSP)._x000d_\nElementy tej struktury (elementy PSP) mogą być utożsamiane z podziałem pracy zgodnie z WBS (Work breakdown structure)."
+  },
+  "Lista działań": {
+    "items": {
+      "ui:order": [
+        "Zadanie służące realizacji celu",
+        "Planowana wartość wskaźnika na koniec okresu",
+        "Planowana pracochłonność",
+        "Uwagi",
+        "Wskaźnik określający stopień osiągnięcia celu",
+        "Element PSP"
+      ],
+      "Uwagi": {
+        "ui:widget": "textarea"
+      }
+    },
+    "ui:options": {
+      "addable": true
+    }
+  },
+  "Zakupy planowane w ramach projektu": {
+    "items": {
+      "ui:order": [
+        "Element PSP",
+        "Uwagi",
+        "Ilość",
+        "j.m.",
+        "Wartość szacunkowa brutto",
+        "Przedmiot wraz z opisem"
+      ],
+      "Uwagi": {
+        "ui:widget": "textarea"
+      },
+      "Przedmiot wraz z opisem": {
+        "ui:widget": "textarea"
+      },
+      "Element PSP": {
+        "ui:widget": "TreeSelectWidget",
+        "ui:options": {
+          "endpoint": "/v1/wf/dictionaries/projekty",
+          "sourceName": "<Baza systemu>",
+          "sourceType": "Systemowe"
+        }
+      },
+      "j.m.": {
+        "ui:widget": "AsyncSelectWidget",
+        "ui:options": {
+          "endpoint": "/v1/wf/dictionaries/jednostki-miary",
+          "sourceName": "Jednostki miary"
+        }
+      }
+    },
+    "ui:options": {
+      "addable": true
+    }
+  },
+  "Lista przetargów": {
+    "items": {
+      "ui:order": [
+        "Przetarg"
+      ]
+    },
+    "ui:options": {
+      "addable": true
+    }
+  },
+  "Finansowanie": {
+    "items": {
+      "ui:order": [
+        "Opis",
+        "Kwota",
+        "Żródło finansowania"
+      ]
+    },
+    "ui:options": {
+      "addable": true
+    }
+  },
+  "PSP / nadrzedny projekt": {
+    "ui:help": "PSP z nadrzędnego projektu",
+    "ui:widget": "TreeSelectWidget",
+    "ui:options": {
+      "endpoint": "/v1/wf/dictionaries/projekty",
+      "sourceName": "[P]PSP-TREE",
+      "sourceType": "Baza MSSQL"
+    }
+  },
+  "Kto akceptuje rozpoczęcie projektu": {
+    "ui:widget": "AsyncSelectWidget",
+    "ui:options": {
+      "endpoint": "/v1/wf/users",
+      "sourceName": "<Użytkownicy i grupy>",
+      "sourceType": "Kartoteka Użytkowników"
+    }
+  }
+}

@@ -1,6 +1,6 @@
-# wf/services/edu_service_tasks.py
+# wf/handlers/edu.py
 # 2026-11-15: kroki systemowe procesów dziekanatowych (`serviceTask`
-# z właściwością `handler`, zob. wf/services/service_tasks.py).
+# z właściwością `handler`, zob. wf/handlers/__init__.py).
 """Kroki systemowe z danymi z Frappe Education.
 
 `edu.studia-studenta` - po formularzu startowym prośby studenta
@@ -24,9 +24,9 @@ from sqlalchemy import select
 
 from connector.frappe_education.connector import get_connector
 from connector.frappe_education.studia import MojeStudia, ZapisNaKierunek, db_get_moje_studia
+from wf import handlers
+from wf.handlers import ServiceContext, ServiceResult, ServiceTaskError
 from wf.models import DictionaryEntry
-from wf.services import service_tasks
-from wf.services.service_tasks import ServiceContext, ServiceResult, ServiceTaskError
 
 STUDIES_FIELD = 'Studia studenta'
 KIND_FIELD = 'Rodzaj pisma'
@@ -123,8 +123,8 @@ def _album_number(enrollment_id: str) -> str:
   return album
 
 
-@service_tasks.handler('edu.studia-studenta')
-def fill_student_data(ctx: ServiceContext) -> ServiceResult:
+@handlers.handler('edu.studia-studenta')
+def studia_studenta(ctx: ServiceContext) -> ServiceResult:
   """Wejście: studia studenta (id Program Enrollment) i kod rodzaju pisma.
   Wyjście: sekcje "DANE STUDENTA", "TOK STUDIÓW" (nadpisują to, co było -
   krok jest zaraz po starcie), `adresat`, `opinia_*`, `wnioskodawca`."""
@@ -138,4 +138,4 @@ def fill_student_data(ctx: ServiceContext) -> ServiceResult:
     raise ServiceTaskError(f"Nie wybrano rodzaju pisma (pole '{kind_field}')")
   attributes = kind_attributes(ctx.db, ctx.params.get('slownikRodzajow') or KIND_DICTIONARY, code)
   sections = study_sections(db_get_moje_studia(_album_number(enrollment_id)), enrollment_id)
-  return service_tasks.done({**sections, **attributes, 'wnioskodawca': ctx.actor.username})
+  return handlers.done({**sections, **attributes, 'wnioskodawca': ctx.actor.username})

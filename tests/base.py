@@ -113,14 +113,19 @@ class ApiTestCase(unittest.TestCase):
 
   def create_process_model(self, key: str = 'test-proces',
                            bpmn: str = BPMN_PROCESS,
-                           bpmn_process_id: str = 'proc_test') -> str:
+                           bpmn_process_id: str = 'proc_test',
+                           extra_files: list[tuple[str, str, str]] | None = None) -> str:
     """Tworzy model procesu z opublikowaną wersją i plikiem BPMN.
 
     `bpmn_process_id` wydzielony jako parametr (był
     zaszyty jako 'proc_test') - testy, które podają własny `bpmn` z innym
     `<bpmn:process id="...">` (np. tests/test_edr_paperless_api.py), muszą
     móc też podać zgodny `bpmn_process_id`, inaczej
-    `wf/services/process_service.py::load_spec` nie znajduje procesu."""
+    `wf/services/process_service.py::load_spec` nie znajduje procesu.
+
+    2026-11-28: `extra_files` - dodatkowe pliki wersji (nazwa, typ,
+    treść). BPMN, który wskazuje formularze po nazwie, musi mieć te pliki
+    w wersji - inaczej `build_spec_json` zgłasza brakujący plik."""
     from wf.models import ProcessModel, ProcessModelFile, ProcessModelVersion
     from wf.schemas.wf_schemas import ProcessFileType, ProcessModelVersionStatus
 
@@ -144,6 +149,10 @@ class ApiTestCase(unittest.TestCase):
     self.db.add(ProcessModelFile(version_id=version.id, file_name='proc_test.bpmn',
                                  file_type=ProcessFileType.BPMN, content=bpmn,
                                  sha256='sha256:test'))
+    for file_name, file_type, content in extra_files or ():
+      self.db.add(ProcessModelFile(version_id=version.id, file_name=file_name,
+                                   file_type=file_type, content=content,
+                                   sha256='sha256:test'))
     self.db.commit()
     self.db.refresh(model)
     return model.id

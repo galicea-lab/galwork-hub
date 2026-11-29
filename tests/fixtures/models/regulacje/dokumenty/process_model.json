@@ -27,12 +27,17 @@
         {
             "key": "status",
             "path": "Status"
+        },
+        {
+            "key": "projekt",
+            "path": "Projekt wdrożenia"
         }
     ],
     "primary_file_name": "dokumenty.bpmn",
     "primary_process_id": "Process_Dokumenty",
     "galwork": {
         "record_step": "Repozytorium dokumentów",
-        "edit_step": "Repozytorium dokumentów"
+        "edit_step": "Repozytorium dokumentów",
+        "visibility": "all"
     }
 }

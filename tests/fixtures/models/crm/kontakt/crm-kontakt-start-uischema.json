@@ -1,0 +1,37 @@
+{
+  "ui:order": [
+    "Kontakt",
+    "Źródło i potrzeba",
+    "Opieka"
+  ],
+  "Kontakt": {
+    "ui:order": [
+      "Osoba",
+      "Firma",
+      "Email"
+    ]
+  },
+  "Źródło i potrzeba": {
+    "ui:order": [
+      "Źródło",
+      "Opis potrzeby"
+    ],
+    "Opis potrzeby": {
+      "ui:widget": "textarea"
+    }
+  },
+  "Opieka": {
+    "ui:order": [
+      "Opiekun"
+    ],
+    "Opiekun": {
+      "ui:help": "Do tej osoby trafia kwalifikacja i dalsza praca",
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/users",
+        "sourceName": "Opiekun kontaktu",
+        "sourceType": "Kartoteka Użytkowników"
+      }
+    }
+  }
+}

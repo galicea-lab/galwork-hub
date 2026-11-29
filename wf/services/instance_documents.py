@@ -63,6 +63,13 @@ class DocumentError(Exception):
         self.status = status
 
 
+class ContentUnavailableError(DocumentError):
+    """2026-11-27: treści wersji nie ma ani lokalnie, ani w archiwum."""
+
+    def __init__(self, message: str):
+        super().__init__(message, status=404)
+
+
 class IntegrityError(DocumentError):
     """Treść pliku nie zgadza się ze skrótem zapisanym przy wgraniu."""
 
@@ -205,7 +212,7 @@ def version_content(db: Session, document: Document, version_no: int | None = No
     elif document.paperless_document_id and version_no == document.current_version_no:
         content = paperless.download_document(document.paperless_document_id, original=True)
     else:
-        raise DocumentError('Plik tej wersji jest niedostępny (jeszcze nie w archiwum)', status=404)
+        raise ContentUnavailableError('Plik tej wersji jest niedostępny (jeszcze nie w archiwum)')
 
     if paperless.sha256_of(content) != version.sha256:
         logger.error('Dokument %s v%s: niezgodny skrót treści', document.id, version_no)

@@ -1,0 +1,249 @@
+{
+  "title": "Kontakt CRM",
+  "type": "object",
+  "properties": {
+    "Kontakt": {
+      "type": "object",
+      "title": "Kontakt",
+      "properties": {
+        "Osoba": {
+          "type": "string",
+          "title": "Imię i nazwisko",
+          "x-required-in-steps": [
+            "Nowy kontakt"
+          ],
+          "x-permissions": {
+            "Nowy kontakt": "editable",
+            "Kwalifikacja kontaktu": "readonly",
+            "Odrzucony kontakt": "readonly",
+            "Archiwum kontaktów": "readonly"
+          }
+        },
+        "Firma": {
+          "type": "string",
+          "title": "Firma",
+          "x-permissions": {
+            "Nowy kontakt": "editable",
+            "Kwalifikacja kontaktu": "readonly",
+            "Odrzucony kontakt": "readonly",
+            "Archiwum kontaktów": "readonly"
+          }
+        },
+        "Stanowisko": {
+          "type": "string",
+          "title": "Stanowisko",
+          "x-permissions": {
+            "Nowy kontakt": "editable",
+            "Kwalifikacja kontaktu": "readonly",
+            "Odrzucony kontakt": "none",
+            "Archiwum kontaktów": "readonly"
+          }
+        },
+        "Email": {
+          "type": "string",
+          "title": "E-mail",
+          "x-permissions": {
+            "Nowy kontakt": "editable",
+            "Kwalifikacja kontaktu": "readonly",
+            "Odrzucony kontakt": "none",
+            "Archiwum kontaktów": "readonly"
+          }
+        },
+        "Telefon": {
+          "type": "string",
+          "title": "Telefon",
+          "x-permissions": {
+            "Nowy kontakt": "editable",
+            "Kwalifikacja kontaktu": "readonly",
+            "Odrzucony kontakt": "none",
+            "Archiwum kontaktów": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowy kontakt": "editable",
+        "Kwalifikacja kontaktu": "editable",
+        "Odrzucony kontakt": "editable",
+        "Archiwum kontaktów": "editable"
+      }
+    },
+    "Źródło i potrzeba": {
+      "type": "object",
+      "title": "Źródło i potrzeba",
+      "properties": {
+        "Źródło": {
+          "type": "string",
+          "title": "Źródło kontaktu",
+          "oneOf": [
+            {
+              "const": "polecenie",
+              "title": "Polecenie"
+            },
+            {
+              "const": "strona www",
+              "title": "Strona www"
+            },
+            {
+              "const": "targi",
+              "title": "Targi / konferencja"
+            },
+            {
+              "const": "kampania",
+              "title": "Kampania"
+            },
+            {
+              "const": "inne",
+              "title": "Inne"
+            }
+          ],
+          "x-permissions": {
+            "Nowy kontakt": "editable",
+            "Kwalifikacja kontaktu": "readonly",
+            "Odrzucony kontakt": "none",
+            "Archiwum kontaktów": "readonly"
+          }
+        },
+        "Opis potrzeby": {
+          "type": "string",
+          "title": "Opis potrzeby",
+          "x-permissions": {
+            "Nowy kontakt": "editable",
+            "Kwalifikacja kontaktu": "editable",
+            "Odrzucony kontakt": "readonly",
+            "Archiwum kontaktów": "readonly"
+          }
+        },
+        "Zgoda na kontakt": {
+          "type": "boolean",
+          "title": "Zgoda na kontakt handlowy",
+          "x-permissions": {
+            "Nowy kontakt": "editable",
+            "Kwalifikacja kontaktu": "readonly",
+            "Odrzucony kontakt": "none",
+            "Archiwum kontaktów": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowy kontakt": "editable",
+        "Kwalifikacja kontaktu": "editable",
+        "Odrzucony kontakt": "editable",
+        "Archiwum kontaktów": "editable"
+      }
+    },
+    "Kwalifikacja": {
+      "type": "object",
+      "title": "Kwalifikacja",
+      "properties": {
+        "Ocena potencjału": {
+          "type": "string",
+          "title": "Ocena potencjału",
+          "oneOf": [
+            {
+              "const": "wysoki",
+              "title": "Wysoki"
+            },
+            {
+              "const": "średni",
+              "title": "Średni"
+            },
+            {
+              "const": "niski",
+              "title": "Niski"
+            }
+          ],
+          "x-permissions": {
+            "Nowy kontakt": "none",
+            "Kwalifikacja kontaktu": "editable",
+            "Odrzucony kontakt": "none",
+            "Archiwum kontaktów": "readonly"
+          }
+        },
+        "Budżet": {
+          "type": "number",
+          "title": "Budżet (PLN)",
+          "x-permissions": {
+            "Nowy kontakt": "none",
+            "Kwalifikacja kontaktu": "editable",
+            "Odrzucony kontakt": "none",
+            "Archiwum kontaktów": "readonly"
+          }
+        },
+        "Planowany termin": {
+          "type": "string",
+          "title": "Planowany termin decyzji",
+          "format": "date",
+          "x-permissions": {
+            "Nowy kontakt": "none",
+            "Kwalifikacja kontaktu": "editable",
+            "Odrzucony kontakt": "none",
+            "Archiwum kontaktów": "readonly"
+          }
+        },
+        "Notatka z rozmowy": {
+          "type": "string",
+          "title": "Notatka z rozmowy",
+          "x-permissions": {
+            "Nowy kontakt": "none",
+            "Kwalifikacja kontaktu": "editable",
+            "Odrzucony kontakt": "none",
+            "Archiwum kontaktów": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowy kontakt": "editable",
+        "Kwalifikacja kontaktu": "editable",
+        "Odrzucony kontakt": "editable",
+        "Archiwum kontaktów": "editable"
+      }
+    },
+    "Opieka": {
+      "type": "object",
+      "title": "Opieka",
+      "properties": {
+        "Opiekun": {
+          "type": "string",
+          "title": "Opiekun kontaktu",
+          "x-required-in-steps": [
+            "Nowy kontakt"
+          ],
+          "x-permissions": {
+            "Nowy kontakt": "editable",
+            "Kwalifikacja kontaktu": "editable",
+            "Odrzucony kontakt": "none",
+            "Archiwum kontaktów": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowy kontakt": "editable",
+        "Kwalifikacja kontaktu": "editable",
+        "Odrzucony kontakt": "editable",
+        "Archiwum kontaktów": "editable"
+      }
+    },
+    "Odrzucenie": {
+      "type": "object",
+      "title": "Odrzucenie",
+      "properties": {
+        "Przyczyna odrzucenia": {
+          "type": "string",
+          "title": "Przyczyna odrzucenia",
+          "x-permissions": {
+            "Nowy kontakt": "none",
+            "Kwalifikacja kontaktu": "none",
+            "Odrzucony kontakt": "editable",
+            "Archiwum kontaktów": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowy kontakt": "editable",
+        "Kwalifikacja kontaktu": "editable",
+        "Odrzucony kontakt": "editable",
+        "Archiwum kontaktów": "editable"
+      }
+    }
+  }
+}

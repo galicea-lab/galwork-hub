@@ -81,6 +81,20 @@
         "Uchylony": "readonly"
       }
     },
+    "Projekt wdrożenia": {
+      "type": "string",
+      "title": "Projekt wdrożenia",
+      "description": "Sprawa projektu (katalog projekty/projekt), który realizuje wdrożenie na podstawie tego aktu - adres sprawy albo jej identyfikator. Na razie dowiązanie ręczne; docelowo podproces obiegu projektu.",
+      "x-permissions": {
+        "Start": "editable",
+        "Repozytorium dokumentów": "readonly",
+        "Zmiana statusu": "readonly",
+        "Zmiany": "editable",
+        "Weryfikacja": "editable",
+        "Przygotowanie uchylenia": "editable",
+        "Uchylony": "readonly"
+      }
+    },
     "Typ dokumentu": {
       "type": "string",
       "title": "Typ dokumentu",

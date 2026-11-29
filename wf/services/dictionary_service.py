@@ -267,7 +267,10 @@ INTERNAL_DICTIONARIES: dict[str, InternalDictionary] = {
     "podpisy-elektroniczne": InternalDictionary("podpisy-elektroniczne", "Podpisy Elektroniczne"),
     "trm-terminarze": InternalDictionary("trm-terminarze", "[TRM] Terminarze"),
     "umowy-karta-kontrahenta": InternalDictionary("umowy-karta-kontrahenta", "[Umowy] Karta kontrahenta"),
-    "teczki-spraw": InternalDictionary("teczki-spraw", "Teczki Spraw"),
+    # 2026-11-29: "teczki-spraw" nie jest słownikiem tego modułu - opcje
+    # pochodzą z rejestru `sprawy/teczka-sprawy` (`galwork.dictionary` w
+    # process_model.json): etykieta = Nr teczki, tylko teczki otwarte
+    # (`active_step`), szczegóły = dział i kategoria archiwizacji.
     # BEGIN 2026-11-13
     "podrodzaj-umowy": InternalDictionary("podrodzaj-umowy", "Podrodzaj umowy"),
     "rejestr-serwerow": InternalDictionary("nserwer", "Rejestr serwerów"),
@@ -299,7 +302,7 @@ FRAPPE_DICTIONARIES: dict[str, FrappeDictionary] = {
     # 2026-11-15: studia studenta = zapis na kierunek (Program Enrollment) -
     # jedno pole zamiast "Student(ka)" + "Kierunek" (student może mieć kilka
     # kierunków). Dane do formularza pobiera krok `edu.studia-studenta`
-    # (wf/services/edu_service_tasks.py).
+    # (wf/handlers/edu.py).
     "studia-studenta": FrappeDictionary(
         "Program Enrollment", "student_name", "Studia studenta",
         detail_fields=("program", "academic_year"), filters=(("docstatus", "!=", 2),)),
@@ -561,10 +564,28 @@ def _register_dictionary(db: Session, slug: str) -> tuple[ProcessModelVersion, d
     return version, dict(version.spec_json['galwork']['dictionary'])
 
 
-def _register_label(instance: ProcessInstance, config: dict) -> str:
+def _register_label(version: ProcessModelVersion, instance: ProcessInstance,
+                    config: dict) -> str:
+    """Etykieta opcji rejestru: kolumna `label` + `detail`.
+
+    2026-11-29: wartości pól list (`oneOf` const+title) są w metadanych
+    kodami (np. dział `1`), a użytkownik zna etykiety - mapujemy je tak samo
+    jak kolumny listy (`wf/services/instance_metadata.py::field_info`).
+    """
+    from wf.services.instance_metadata import field_info
+
     metadata = instance.extracted_metadata or {}
-    label = str(metadata.get(config.get('label') or '') or instance.title)
-    details = [str(metadata[k]) for k in config.get('detail') or () if metadata.get(k) not in (None, '')]
+    labels = {item['key']: item.get('labels') or {} for item in field_info(version.spec_json)}
+
+    def text(key: str, value) -> str:
+        raw = '' if value is None else str(value)
+        return (labels.get(key) or {}).get(raw, raw)
+
+    label = text(config.get('label') or '', metadata.get(config.get('label') or ''))
+    if not label:
+        return instance.title
+    details = [text(key, metadata.get(key)) for key in config.get('detail') or ()
+               if metadata.get(key) not in (None, '')]
     return f"{label} ({', '.join(details)})" if details else label
 
 
@@ -597,7 +618,8 @@ def _register_options(db: Session, version: ProcessModelVersion, config: dict, q
     order = (ProcessInstance.extracted_metadata[label_key].as_string() if label_key
              else ProcessInstance.title)
     instances = db.execute(stmt.order_by(order, ProcessInstance.title).limit(limit)).scalars().all()
-    return [OptionRead(value=str(i.id), label=_register_label(i, config)) for i in instances]
+    return [OptionRead(value=str(i.id), label=_register_label(version, i, config))
+            for i in instances]
 # -END
 
 

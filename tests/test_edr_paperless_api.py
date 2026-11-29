@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import os
+from unittest import mock
 from unittest.mock import MagicMock, patch
 
 from tests.base import ApiTestCase
@@ -19,13 +20,22 @@ from connector.edoreczenia.ua_model import (
     MessageControlData,
     MessageMetadata,
 )
+import connector.edoreczenia.edr_paperless as edr_paperless
 from connector.paperless.connector import PaperlessConnector
-from wf.schemas.wf_schemas import CurrentUser, DocumentLinkRole
+from wf.schemas.wf_schemas import CurrentUser, DocumentLinkRole, ProcessFileType
 
 BPMN_PATH = os.path.join(
     os.path.dirname(__file__), '..', 'scripts', 'process_definitions', 'edr_korespondencja.bpmn')
 with open(BPMN_PATH, encoding='utf-8') as _f:
     EDR_BPMN = _f.read()
+# 2026-11-28: formularze wskazane w BPMN (`przeglad.json`) muszą być w
+# wersji modelu - pliki z katalogu definicji procesu trafiają do modelu testu.
+DEFINITIONS_DIR = os.path.dirname(BPMN_PATH)
+
+
+def _definition(name: str) -> str:
+    with open(os.path.join(DEFINITIONS_DIR, name), encoding='utf-8') as file:
+        return file.read()
 
 
 def _message(message_id='msg-1', subject='Wezwanie', ade_from='AE:PL-FROM', ade_to='AE:PL-TO',
@@ -53,8 +63,19 @@ class EdrPaperlessApiTest(ApiTestCase):
             email=self.user.email, display_name=self.user.name,
             groups=frozenset({'kancelaria'}),
         )
+        # model odbioru bierzemy z testu, a nie z `[edr] process_model_key`
+        # w config/config.ini (operator przełącza go na pisma-przychodzace)
+        patcher = mock.patch.object(edr_paperless, 'PROCESS_MODEL_KEY', 'edr-korespondencja')
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.create_process_model(key='edr-korespondencja', bpmn=EDR_BPMN,
-                                  bpmn_process_id='edr_korespondencja')
+                                  bpmn_process_id='edr_korespondencja',
+                                  extra_files=[
+                                      ('przeglad.json', ProcessFileType.JSON_SCHEMA,
+                                       _definition('przeglad.json')),
+                                      ('przeglad.uischema.json', ProcessFileType.UI_SCHEMA,
+                                       _definition('przeglad.uischema.json')),
+                                  ])
 
     # --- sync-inbox ------------------------------------------------------
 

@@ -5,6 +5,7 @@
     "Czy opieczętować elektronicznie?",
     "Zmienia akty",
     "Uchyla akty",
+    "Projekt wdrożenia",
     "Typ dokumentu",
     "Nr dokumentu",
     "Tytuł dokumentu",
@@ -124,6 +125,9 @@
   },
   "Status": {
     "ui:help": "Status prawny (obowiązujący, zmieniony, uchylony) wylicza system z dat wejścia w życie i aktów zmieniających; ręcznie ustawiaj tylko „Unieważniony” lub „Wygasły”."
+  },
+  "Projekt wdrożenia": {
+    "ui:help": "Adres sprawy projektu (np. /process-instances/...) albo jej identyfikator. Wpis jest dowiązaniem ręcznym - docelowo wdrożenie aktu uruchomi obieg projektu jako podproces."
   },
   "Zmienia akty": {
     "items": {

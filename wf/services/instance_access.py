@@ -45,7 +45,7 @@ from wf.schemas.wf_schemas import CurrentUser
 
 def principals(user: CurrentUser) -> tuple[str, ...]:
     """Wartości porównywane z `HumanTaskCandidate.principal_value`."""
-    return tuple({user.username} | set(user.groups) | set(user.roles)) or ('',)
+    return tuple(user.principals) or ('',)
 
 
 PUBLIC = 'all'

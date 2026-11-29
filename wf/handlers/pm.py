@@ -6,17 +6,18 @@
 - `pm.week_snapshot` - dane formularza przeglądu,
 - `pm.apply_triage` - zapis przypisań; z właściwością `approve=true` także
   zatwierdzenie tygodni (gdy nic nie zostało nieprzypisane),
-- `erpnext.timesheet_submit` - wysyłka Timesheetów projektu za zatwierdzone
-  tygodnie. Odrzucenie merytoryczne -> `erp_errors` w danych (bramka kieruje do
-  korekty); błąd techniczny -> wyjątek, silnik ponawia krok (K11).
+- `erpnext.timesheet_submit` (wf/handlers/erpnext.py) - wysyłka Timesheetów
+  projektu za zatwierdzone tygodnie. Odrzucenie merytoryczne -> `erp_errors`
+  w danych (bramka kieruje do korekty); błąd techniczny -> wyjątek, silnik
+  ponawia krok (K11).
 
-Moduł jest ładowany leniwie przez wf/services/service_tasks.py.
+2026-11-28: przeniesione z pm/integrations/taiga/process_tasks.py; moduł
+ładuje rejestr wf/handlers/__init__.py.
 """
 from __future__ import annotations
 
-from wf.services import service_tasks
-
 from pm.integrations.taiga import activity, review
+from wf import handlers
 
 
 def _taiga():
@@ -29,26 +30,26 @@ def _erp():
     return get_connector()
 
 
-def _pid(ctx: service_tasks.ServiceContext) -> int:
+def _pid(ctx: handlers.ServiceContext) -> int:
     try:
         return int(ctx.data["taiga_project_id"])
     except (KeyError, TypeError, ValueError):
-        raise service_tasks.ServiceTaskError("brak taiga_project_id w danych procesu") from None
+        raise handlers.ServiceTaskError("brak taiga_project_id w danych procesu") from None
 
 
-@service_tasks.handler("pm.week_snapshot")
-def week_snapshot(ctx: service_tasks.ServiceContext) -> service_tasks.ServiceResult:
+@handlers.handler("pm.week_snapshot")
+def week_snapshot(ctx: handlers.ServiceContext) -> handlers.ServiceResult:
     week = ctx.data.get("tydzien")
     if not week:
-        raise service_tasks.ServiceTaskError("brak tygodnia (tydzien) w danych procesu")
+        raise handlers.ServiceTaskError("brak tygodnia (tydzien) w danych procesu")
     data = review.week_snapshot(ctx.db, _pid(ctx), week, taiga=_taiga())
     # 2026-11-21: komunikat z poprzedniego obiegu (np. pozostały nieprzypisane) zostaje widoczny
     data["komunikat"] = ctx.data.get("komunikat") or ""
-    return service_tasks.done(data)
+    return handlers.done(data)
 
 
-@service_tasks.handler("pm.apply_triage")
-def apply_triage(ctx: service_tasks.ServiceContext) -> service_tasks.ServiceResult:
+@handlers.handler("pm.apply_triage")
+def apply_triage(ctx: handlers.ServiceContext) -> handlers.ServiceResult:
     taiga, erp = _taiga(), _erp()
     approve = str(ctx.params.get("approve", "")).lower() in ("1", "true", "tak")
     result = review.apply_triage(
@@ -56,10 +57,4 @@ def apply_triage(ctx: service_tasks.ServiceContext) -> service_tasks.ServiceResu
         weeks=list(ctx.data.get("tygodnie_do_zatwierdzenia") or []), approve=approve,
         created_by=ctx.actor.username,
         allowed=lambda: activity.allowed_activity_types(erp, taiga.config.get("activity_types")), taiga=taiga)
-    return service_tasks.done(result)
-
-
-@service_tasks.handler("erpnext.timesheet_submit")
-def timesheet_submit(ctx: service_tasks.ServiceContext) -> service_tasks.ServiceResult:
-    weeks = list(ctx.data.get("zatwierdzone_tygodnie") or ctx.data.get("tygodnie_do_zatwierdzenia") or [])
-    return service_tasks.done(review.submit_timesheets(ctx.db, _erp(), _taiga(), _pid(ctx), weeks))
+    return handlers.done(result)

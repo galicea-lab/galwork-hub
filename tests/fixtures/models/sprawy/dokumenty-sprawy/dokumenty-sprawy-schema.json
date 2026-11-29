@@ -1,0 +1,346 @@
+{
+  "title": "Dokumenty Sprawy",
+  "type": "object",
+  "x-print": [
+    {
+      "template": "dokumenty-sprawy_Task_03.html.j2",
+      "label": "Pismo w sprawie",
+      "tasks": [
+        "Task_03"
+      ]
+    }
+  ],
+  "properties": {
+    "Temat": {
+      "type": "string",
+      "title": "Temat",
+      "x-permissions": {
+        "Nowy Dokument": "editable",
+        "Przypisanie teczki": "editable",
+        "Redagowanie": "editable",
+        "Zmiana teczki": "readonly",
+        "Prośba o informacje / decyzje": "readonly",
+        "Archiwum": "readonly",
+        "Adresaci": "readonly"
+      },
+      "x-required-in-steps": [
+        "Nowy Dokument",
+        "Przypisanie teczki",
+        "Redagowanie"
+      ]
+    },
+    "Dział": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "0",
+          "title": "-"
+        },
+        {
+          "const": "1",
+          "title": "DZ1"
+        },
+        {
+          "const": "2",
+          "title": "DZ2"
+        },
+        {
+          "const": "3",
+          "title": "DZ3"
+        }
+      ],
+      "title": "Dział",
+      "x-permissions": {
+        "Nowy Dokument": "editable",
+        "Przypisanie teczki": "editable",
+        "Redagowanie": "readonly",
+        "Zmiana teczki": "readonly",
+        "Prośba o informacje / decyzje": "readonly",
+        "Archiwum": "readonly",
+        "Adresaci": "readonly"
+      },
+      "x-required-in-steps": [
+        "Nowy Dokument",
+        "Przypisanie teczki"
+      ]
+    },
+    "Kategorie": {
+      "type": "string",
+      "title": "Kategorie",
+      "x-permissions": {
+        "Nowy Dokument": "editable",
+        "Przypisanie teczki": "editable",
+        "Redagowanie": "editable",
+        "Zmiana teczki": "none",
+        "Prośba o informacje / decyzje": "readonly",
+        "Archiwum": "readonly",
+        "Adresaci": "readonly"
+      }
+    },
+    "Data rejestracji": {
+      "type": "string",
+      "format": "date",
+      "title": "Data rejestracji",
+      "x-permissions": {
+        "Nowy Dokument": "editable",
+        "Przypisanie teczki": "editable",
+        "Redagowanie": "editable",
+        "Zmiana teczki": "readonly",
+        "Prośba o informacje / decyzje": "readonly",
+        "Archiwum": "readonly",
+        "Adresaci": "readonly"
+      }
+    },
+    "Autor dokumentu": {
+      "type": "string",
+      "title": "Autor dokumentu",
+      "readOnly": true,
+      "x-permissions": {
+        "Nowy Dokument": "readonly",
+        "Przypisanie teczki": "readonly",
+        "Redagowanie": "readonly",
+        "Zmiana teczki": "none",
+        "Prośba o informacje / decyzje": "readonly",
+        "Archiwum": "readonly",
+        "Adresaci": "readonly"
+      }
+    },
+    "Komu przekazać": {
+      "type": "string",
+      "title": "Komu przekazać",
+      "x-permissions": {
+        "Nowy Dokument": "none",
+        "Przypisanie teczki": "none",
+        "Redagowanie": "editable",
+        "Zmiana teczki": "none",
+        "Prośba o informacje / decyzje": "editable",
+        "Archiwum": "readonly",
+        "Adresaci": "editable"
+      }
+    },
+    "Doręczenie": {
+      "type": "object",
+      "properties": {
+        "Z książki adresowej": {
+          "type": "string",
+          "title": "Z książki adresowej",
+          "x-permissions": {
+            "Nowy Dokument": "none",
+            "Przypisanie teczki": "none",
+            "Redagowanie": "editable",
+            "Zmiana teczki": "none",
+            "Prośba o informacje / decyzje": "editable",
+            "Archiwum": "readonly",
+            "Adresaci": "editable"
+          }
+        },
+        "Podobieg doręczenia": {
+          "type": "string",
+          "title": "Podobieg doręczenia",
+          "readOnly": true,
+          "x-permissions": {
+            "Nowy Dokument": "none",
+            "Przypisanie teczki": "none",
+            "Redagowanie": "readonly",
+            "Zmiana teczki": "none",
+            "Prośba o informacje / decyzje": "readonly",
+            "Archiwum": "readonly",
+            "Adresaci": "editable"
+          }
+        },
+        "Adres tradycyjny": {
+          "type": "string",
+          "title": "Adres tradycyjny",
+          "x-permissions": {
+            "Nowy Dokument": "none",
+            "Przypisanie teczki": "none",
+            "Redagowanie": "editable",
+            "Zmiana teczki": "none",
+            "Prośba o informacje / decyzje": "none",
+            "Archiwum": "editable",
+            "Adresaci": "editable"
+          }
+        },
+        "Proces doręczania": {
+          "type": "string",
+          "title": "Proces doręczania",
+          "x-permissions": {
+            "Nowy Dokument": "none",
+            "Przypisanie teczki": "none",
+            "Redagowanie": "editable",
+            "Zmiana teczki": "none",
+            "Prośba o informacje / decyzje": "none",
+            "Archiwum": "readonly",
+            "Adresaci": "editable"
+          }
+        },
+        "ade Odbiorcy": {
+          "type": "string",
+          "title": "ade Odbiorcy",
+          "x-permissions": {
+            "Nowy Dokument": "none",
+            "Przypisanie teczki": "none",
+            "Redagowanie": "editable",
+            "Zmiana teczki": "none",
+            "Prośba o informacje / decyzje": "none",
+            "Archiwum": "readonly",
+            "Adresaci": "editable"
+          }
+        }
+      },
+      "title": "Doręczenie",
+      "x-permissions": {
+        "Nowy Dokument": "none",
+        "Przypisanie teczki": "none",
+        "Redagowanie": "editable",
+        "Zmiana teczki": "none",
+        "Prośba o informacje / decyzje": "editable",
+        "Archiwum": "readonly",
+        "Adresaci": "editable"
+      }
+    },
+    "Krótki opis / treść": {
+      "type": "string",
+      "title": "Krótki opis / treść",
+      "x-permissions": {
+        "Nowy Dokument": "editable",
+        "Przypisanie teczki": "editable",
+        "Redagowanie": "editable",
+        "Zmiana teczki": "readonly",
+        "Prośba o informacje / decyzje": "readonly",
+        "Archiwum": "readonly",
+        "Adresaci": "readonly"
+      }
+    },
+    "Teczka": {
+      "type": "object",
+      "properties": {
+        "Teczka Sprawy": {
+          "type": "string",
+          "title": "Teczka Sprawy",
+          "x-permissions": {
+            "Nowy Dokument": "none",
+            "Przypisanie teczki": "editable",
+            "Redagowanie": "readonly",
+            "Zmiana teczki": "editable",
+            "Prośba o informacje / decyzje": "readonly",
+            "Archiwum": "readonly",
+            "Adresaci": "readonly"
+          }
+        },
+        "link": {
+          "type": "string",
+          "title": "link",
+          "readOnly": true,
+          "x-permissions": {
+            "Nowy Dokument": "none",
+            "Przypisanie teczki": "readonly",
+            "Redagowanie": "readonly",
+            "Zmiana teczki": "readonly",
+            "Prośba o informacje / decyzje": "readonly",
+            "Archiwum": "readonly",
+            "Adresaci": "readonly"
+          }
+        },
+        "kolejny nr w teczce": {
+          "type": "string",
+          "title": "kolejny nr w teczce",
+          "readOnly": true,
+          "x-permissions": {
+            "Nowy Dokument": "none",
+            "Przypisanie teczki": "readonly",
+            "Redagowanie": "readonly",
+            "Zmiana teczki": "readonly",
+            "Prośba o informacje / decyzje": "readonly",
+            "Archiwum": "readonly",
+            "Adresaci": "readonly"
+          }
+        },
+        "Sygnatura dokumentu wg instrukcji kancelaryjnej": {
+          "type": "string",
+          "title": "Sygnatura dokumentu wg instrukcji kancelaryjnej",
+          "readOnly": true,
+          "x-permissions": {
+            "Nowy Dokument": "none",
+            "Przypisanie teczki": "readonly",
+            "Redagowanie": "readonly",
+            "Zmiana teczki": "readonly",
+            "Prośba o informacje / decyzje": "readonly",
+            "Archiwum": "readonly",
+            "Adresaci": "readonly"
+          }
+        }
+      },
+      "title": "Teczka",
+      "x-permissions": {
+        "Nowy Dokument": "none",
+        "Przypisanie teczki": "editable",
+        "Redagowanie": "editable",
+        "Zmiana teczki": "editable",
+        "Prośba o informacje / decyzje": "editable",
+        "Archiwum": "editable",
+        "Adresaci": "readonly"
+      }
+    },
+    "Systemowe": {
+      "type": "object",
+      "properties": {
+        "Bieżący rok": {
+          "type": "string",
+          "title": "Bieżący rok",
+          "x-permissions": {
+            "Nowy Dokument": "editable",
+            "Przypisanie teczki": "editable",
+            "Redagowanie": "editable",
+            "Zmiana teczki": "editable",
+            "Prośba o informacje / decyzje": "none",
+            "Archiwum": "none",
+            "Adresaci": "readonly"
+          }
+        },
+        "prefix numeru teczki": {
+          "type": "string",
+          "title": "prefix numeru teczki",
+          "readOnly": true,
+          "x-permissions": {
+            "Nowy Dokument": "readonly",
+            "Przypisanie teczki": "readonly",
+            "Redagowanie": "readonly",
+            "Zmiana teczki": "readonly",
+            "Prośba o informacje / decyzje": "none",
+            "Archiwum": "none",
+            "Adresaci": "readonly"
+          }
+        },
+        "środek numeru teczki": {
+          "type": "string",
+          "title": "środek numeru teczki",
+          "readOnly": true,
+          "x-permissions": {
+            "Nowy Dokument": "readonly",
+            "Przypisanie teczki": "readonly",
+            "Redagowanie": "readonly",
+            "Zmiana teczki": "readonly",
+            "Prośba o informacje / decyzje": "none",
+            "Archiwum": "none",
+            "Adresaci": "readonly"
+          }
+        }
+      },
+      "title": "Systemowe",
+      "x-permissions": {
+        "Nowy Dokument": "editable",
+        "Przypisanie teczki": "editable",
+        "Redagowanie": "editable",
+        "Zmiana teczki": "editable",
+        "Prośba o informacje / decyzje": "none",
+        "Archiwum": "none",
+        "Adresaci": "readonly"
+      }
+    }
+  },
+  "required": [
+    "Temat",
+    "Dział"
+  ]
+}

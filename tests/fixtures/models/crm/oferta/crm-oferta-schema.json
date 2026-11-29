@@ -1,0 +1,244 @@
+{
+  "title": "Oferta",
+  "type": "object",
+  "properties": {
+    "Oferta": {
+      "type": "object",
+      "title": "Oferta",
+      "properties": {
+        "Kontrahent": {
+          "type": "string",
+          "title": "Kontrahent",
+          "x-required-in-steps": [
+            "Nowa oferta"
+          ],
+          "x-permissions": {
+            "Nowa oferta": "editable",
+            "Akceptacja oferty": "readonly",
+            "Oferta wysłana": "readonly",
+            "Oferta przyjęta": "readonly",
+            "Archiwum ofert": "readonly"
+          }
+        },
+        "Osoba kontaktowa": {
+          "type": "string",
+          "title": "Osoba kontaktowa",
+          "x-permissions": {
+            "Nowa oferta": "editable",
+            "Akceptacja oferty": "readonly",
+            "Oferta wysłana": "readonly",
+            "Oferta przyjęta": "none",
+            "Archiwum ofert": "readonly"
+          }
+        },
+        "Szansa": {
+          "type": "string",
+          "title": "Szansa (link)",
+          "x-permissions": {
+            "Nowa oferta": "editable",
+            "Akceptacja oferty": "none",
+            "Oferta wysłana": "none",
+            "Oferta przyjęta": "none",
+            "Archiwum ofert": "readonly"
+          }
+        },
+        "Przedmiot oferty": {
+          "type": "string",
+          "title": "Przedmiot oferty",
+          "x-required-in-steps": [
+            "Nowa oferta"
+          ],
+          "x-permissions": {
+            "Nowa oferta": "editable",
+            "Akceptacja oferty": "editable",
+            "Oferta wysłana": "readonly",
+            "Oferta przyjęta": "readonly",
+            "Archiwum ofert": "readonly"
+          }
+        },
+        "Wartość netto": {
+          "type": "number",
+          "title": "Wartość netto (PLN)",
+          "x-permissions": {
+            "Nowa oferta": "editable",
+            "Akceptacja oferty": "editable",
+            "Oferta wysłana": "readonly",
+            "Oferta przyjęta": "none",
+            "Archiwum ofert": "readonly"
+          }
+        },
+        "Wartość brutto": {
+          "type": "number",
+          "title": "Wartość brutto (PLN)",
+          "x-permissions": {
+            "Nowa oferta": "editable",
+            "Akceptacja oferty": "editable",
+            "Oferta wysłana": "readonly",
+            "Oferta przyjęta": "none",
+            "Archiwum ofert": "readonly"
+          }
+        },
+        "Termin ważności": {
+          "type": "string",
+          "title": "Termin ważności oferty",
+          "format": "date",
+          "x-permissions": {
+            "Nowa oferta": "editable",
+            "Akceptacja oferty": "editable",
+            "Oferta wysłana": "readonly",
+            "Oferta przyjęta": "none",
+            "Archiwum ofert": "readonly"
+          }
+        },
+        "Warunki płatności": {
+          "type": "string",
+          "title": "Warunki płatności",
+          "x-permissions": {
+            "Nowa oferta": "editable",
+            "Akceptacja oferty": "editable",
+            "Oferta wysłana": "none",
+            "Oferta przyjęta": "none",
+            "Archiwum ofert": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowa oferta": "editable",
+        "Akceptacja oferty": "editable",
+        "Oferta wysłana": "editable",
+        "Oferta przyjęta": "editable",
+        "Archiwum ofert": "editable"
+      }
+    },
+    "Wysyłka": {
+      "type": "object",
+      "title": "Wysyłka",
+      "properties": {
+        "Adres e-Doręczeń": {
+          "type": "string",
+          "title": "Adres do doręczeń elektronicznych klienta",
+          "x-required-in-steps": [
+            "Nowa oferta"
+          ],
+          "x-permissions": {
+            "Nowa oferta": "editable",
+            "Akceptacja oferty": "editable",
+            "Oferta wysłana": "none",
+            "Oferta przyjęta": "none",
+            "Archiwum ofert": "readonly"
+          }
+        },
+        "Dokumenty oferty (Paperless ID)": {
+          "type": "array",
+          "title": "Dokumenty oferty (Paperless ID)",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "x-permissions": {
+            "Nowa oferta": "editable",
+            "Akceptacja oferty": "none",
+            "Oferta wysłana": "none",
+            "Oferta przyjęta": "none",
+            "Archiwum ofert": "readonly"
+          }
+        },
+        "Opiekun": {
+          "type": "string",
+          "title": "Opiekun oferty",
+          "x-required-in-steps": [
+            "Nowa oferta"
+          ],
+          "x-permissions": {
+            "Nowa oferta": "editable",
+            "Akceptacja oferty": "readonly",
+            "Oferta wysłana": "readonly",
+            "Oferta przyjęta": "readonly",
+            "Archiwum ofert": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowa oferta": "editable",
+        "Akceptacja oferty": "editable",
+        "Oferta wysłana": "editable",
+        "Oferta przyjęta": "editable",
+        "Archiwum ofert": "editable"
+      }
+    },
+    "Akceptacja": {
+      "type": "object",
+      "title": "Akceptacja",
+      "properties": {
+        "Kierownik CRM": {
+          "type": "string",
+          "title": "Kierownik akceptujący ofertę",
+          "x-required-in-steps": [
+            "Nowa oferta"
+          ],
+          "x-permissions": {
+            "Nowa oferta": "editable",
+            "Akceptacja oferty": "readonly",
+            "Oferta wysłana": "none",
+            "Oferta przyjęta": "none",
+            "Archiwum ofert": "readonly"
+          }
+        },
+        "Uwagi akceptacji": {
+          "type": "string",
+          "title": "Uwagi akceptacji",
+          "x-permissions": {
+            "Nowa oferta": "none",
+            "Akceptacja oferty": "editable",
+            "Oferta wysłana": "none",
+            "Oferta przyjęta": "none",
+            "Archiwum ofert": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowa oferta": "editable",
+        "Akceptacja oferty": "editable",
+        "Oferta wysłana": "editable",
+        "Oferta przyjęta": "editable",
+        "Archiwum ofert": "editable"
+      }
+    },
+    "Wynik": {
+      "type": "object",
+      "title": "Wynik",
+      "properties": {
+        "Data przyjęcia": {
+          "type": "string",
+          "title": "Data przyjęcia / odrzucenia",
+          "format": "date",
+          "x-permissions": {
+            "Nowa oferta": "none",
+            "Akceptacja oferty": "none",
+            "Oferta wysłana": "editable",
+            "Oferta przyjęta": "editable",
+            "Archiwum ofert": "readonly"
+          }
+        },
+        "Uwagi końcowe": {
+          "type": "string",
+          "title": "Uwagi końcowe",
+          "x-permissions": {
+            "Nowa oferta": "none",
+            "Akceptacja oferty": "none",
+            "Oferta wysłana": "editable",
+            "Oferta przyjęta": "editable",
+            "Archiwum ofert": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowa oferta": "editable",
+        "Akceptacja oferty": "editable",
+        "Oferta wysłana": "editable",
+        "Oferta przyjęta": "editable",
+        "Archiwum ofert": "editable"
+      }
+    }
+  }
+}

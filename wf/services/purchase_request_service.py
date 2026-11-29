@@ -6,7 +6,7 @@ projektu z galwork-models-book, obszary/dzialy/zakupy.md.
 
 Reguły akceptacji ("Reguły akceptacji" w zakupy.md) są wyliczane TU, przy
 złożeniu wniosku - nie w BPMN. Silnik w tym hubie nie ma scriptTasków
-(wf/engine.py), więc proces `wniosek-zakupowy.bpmn` nie może sam
+(wf/engine/runtime.py), więc proces `wniosek-zakupowy.bpmn` nie może sam
 przeliczyć "czy inwestycja", "czy kwota przekracza próg" itd.
 
 2026-10-20 (odtworzone testem na żywym silniku): `start_instance(...,

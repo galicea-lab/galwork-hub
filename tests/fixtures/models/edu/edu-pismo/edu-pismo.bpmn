@@ -9,10 +9,10 @@ correspondence_type, temat, tresc. Status sprawy w Frappe aktualizuje
 edu/services/case_sync.py na podstawie chosen_path decyzji "Rozpatrzenie"
 (Flow_Zalatwione, Flow_Odmowa, Flow_Uzupelnienie). Zadanie "Uzupełnienie"
 jest przypisane do studenta, który złożył pismo (${student_username}).</bpmn:documentation>
-    <bpmn:startEvent id="StartEvent_Pismo" name="Złożenie pisma"><spiffworkflow:property name="formJsonSchemaFilename" value="edu-pismo-wniosek-schema.json" /><spiffworkflow:property name="formUiSchemaFilename" value="edu-pismo-wniosek-uischema.json" /></bpmn:startEvent>
+    <bpmn:startEvent id="StartEvent_Pismo" name="Złożenie pisma"><bpmn:extensionElements><spiffworkflow:properties><spiffworkflow:property name="formJsonSchemaFilename" value="edu-pismo-wniosek-schema.json" /><spiffworkflow:property name="formUiSchemaFilename" value="edu-pismo-wniosek-uischema.json" /></spiffworkflow:properties></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:sequenceFlow id="Flow_Start" sourceRef="StartEvent_Pismo" targetRef="Task_Rozpatrzenie" />
 
-    <bpmn:userTask id="Task_Rozpatrzenie" name="Rozpatrzenie" camunda:candidateGroups="dziekanat"><spiffworkflow:property name="formJsonSchemaFilename" value="edu-pismo-rozpatrzenie-schema.json" /><spiffworkflow:property name="formUiSchemaFilename" value="edu-pismo-rozpatrzenie-uischema.json" /></bpmn:userTask>
+    <bpmn:userTask id="Task_Rozpatrzenie" name="Rozpatrzenie" camunda:candidateGroups="dziekanat"><bpmn:extensionElements><spiffworkflow:properties><spiffworkflow:property name="formJsonSchemaFilename" value="edu-pismo-rozpatrzenie-schema.json" /><spiffworkflow:property name="formUiSchemaFilename" value="edu-pismo-rozpatrzenie-uischema.json" /></spiffworkflow:properties></bpmn:extensionElements></bpmn:userTask>
     <bpmn:sequenceFlow id="Flow_Do_decyzji" sourceRef="Task_Rozpatrzenie" targetRef="GW_Decyzja" />
     <bpmn:exclusiveGateway id="GW_Decyzja" name="Decyzja dziekanatu" default="Flow_Zalatwione" />
     <bpmn:sequenceFlow id="Flow_Zalatwione" name="Załatwione - wyślij odpowiedź" sourceRef="GW_Decyzja" targetRef="End_Zalatwione" />
@@ -23,7 +23,7 @@ jest przypisane do studenta, który złożył pismo (${student_username}).</bpmn
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_Uzupelnienie'</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
 
-    <bpmn:userTask id="Task_Uzupelnienie" name="Uzupełnienie" camunda:assignee="${student_username}"><spiffworkflow:property name="formJsonSchemaFilename" value="edu-pismo-uzupelnienie-schema.json" /><spiffworkflow:property name="formUiSchemaFilename" value="edu-pismo-uzupelnienie-uischema.json" /></bpmn:userTask>
+    <bpmn:userTask id="Task_Uzupelnienie" name="Uzupełnienie" camunda:assignee="${student_username}"><bpmn:extensionElements><spiffworkflow:properties><spiffworkflow:property name="formJsonSchemaFilename" value="edu-pismo-uzupelnienie-schema.json" /><spiffworkflow:property name="formUiSchemaFilename" value="edu-pismo-uzupelnienie-uischema.json" /></spiffworkflow:properties></bpmn:extensionElements></bpmn:userTask>
     <bpmn:sequenceFlow id="Flow_Powrot" name="Przekaż do dziekanatu" sourceRef="Task_Uzupelnienie" targetRef="Task_Rozpatrzenie" />
 
     <bpmn:endEvent id="End_Zalatwione" name="Sprawa załatwiona" />

@@ -83,7 +83,7 @@ użytkowników (z kandydatami/zastępstwami), dokumenty i ich wersje
 (z integracją Paperless), komentarze, zdarzenia audytowe, zadania w tle,
 powiadomienia.
 
-API, silnik i usługi (`wf/routers/*.py`, `wf/engine.py`, `wf/services/process_service.py`):
+API, silnik i usługi (`wf/routers/*.py`, `wf/engine/runtime.py`, `wf/services/process_service.py`):
 - start instancji parsuje BPMN z `ProcessModelFile` i dociąga `UserTask`,
 - `human_task_router.py` umie claim (z `expected_lock_version`; konflikt ->
   409), complete z walidacją JSON Schema, suspend/resume/cancel,

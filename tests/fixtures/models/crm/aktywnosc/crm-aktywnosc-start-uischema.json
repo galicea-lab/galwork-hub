@@ -1,0 +1,33 @@
+{
+  "ui:order": [
+    "Aktywność",
+    "Opieka"
+  ],
+  "Aktywność": {
+    "ui:order": [
+      "Data",
+      "Typ",
+      "Kontrahent",
+      "Opis"
+    ],
+    "Typ": {
+      "ui:widget": "radio"
+    },
+    "Opis": {
+      "ui:widget": "textarea"
+    }
+  },
+  "Opieka": {
+    "ui:order": [
+      "Opiekun"
+    ],
+    "Opiekun": {
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/users",
+        "sourceName": "Opiekun",
+        "sourceType": "Kartoteka Użytkowników"
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "ui:order": [
+    "odbiorca",
+    "ade_to",
+    "subject",
+    "text_body",
+    "paperless_document_ids"
+  ],
+  "odbiorca": {
+    "ui:help": "Nazwa podmiotu, do którego pismo jest kierowane (do karty sprawy)."
+  },
+  "ade_to": {
+    "ui:help": "Adres do doręczeń elektronicznych z bazy adresów (AE:PL-...)."
+  },
+  "subject": {
+    "ui:help": "Temat wiadomości w e-Doręczeniach; staje się tytułem sprawy."
+  },
+  "text_body": {
+    "ui:widget": "textarea",
+    "ui:help": "Treść wiadomości; dokument główny idzie jako pierwszy załącznik."
+  },
+  "paperless_document_ids": {
+    "ui:widget": "textarea",
+    "ui:help": "Identyfikatory dokumentów z Paperless-ngx, po jednym w wierszu. Pierwszy jest pismem głównym. W dashboardzie wygodniej użyć ekranu „Nowa przesyłka e-Doręczeń”."
+  }
+}

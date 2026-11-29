@@ -1,0 +1,36 @@
+{
+  "ui:order": [
+    "Szansa",
+    "Wartość i etap",
+    "Opieka"
+  ],
+  "Szansa": {
+    "ui:order": [
+      "Kontrahent",
+      "Osoba kontaktowa",
+      "Opis"
+    ],
+    "Opis": {
+      "ui:widget": "textarea"
+    }
+  },
+  "Wartość i etap": {
+    "ui:order": [
+      "Wartość szacunkowa",
+      "Planowana data zamknięcia"
+    ]
+  },
+  "Opieka": {
+    "ui:order": [
+      "Opiekun"
+    ],
+    "Opiekun": {
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/users",
+        "sourceName": "Opiekun szansy",
+        "sourceType": "Kartoteka Użytkowników"
+      }
+    }
+  }
+}

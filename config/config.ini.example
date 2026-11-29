@@ -181,7 +181,7 @@ callback_base_url=https://galwork.example.com/v1/edr
 pp_url=https://uaapi-ow.poczta-polska.pl/api/v1
 beuis_url=https://edoreczenia.gov.pl/api/beuis/v2
 # dane trybu testowego EdrConnector(test=True)
-process_model_key=edr-korespondencja
+process_model_key=pisma-przychodzace
 # 2026-11-08: wysyłka (proces edr-wysylka, scripts/edr.py send).
 # system_user - nazwa albo e-mail z tabeli users, w imieniu którego działa cron
 send_process_model_key=edr-wysylka

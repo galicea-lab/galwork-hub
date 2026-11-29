@@ -1,0 +1,50 @@
+{
+    "description": "Szansa sprzedaży: wycena, praca z klientem, negocjacje i rozstrzygnięcie (wygrana, przegrana, wstrzymana).",
+    "display_name": "Szansa sprzedaży",
+    "exception_notification_addresses": [],
+    "fault_or_suspend_on_exception": "fault",
+    "metadata_extraction_paths": [
+        {
+            "key": "kontrahent",
+            "path": "Szansa.Kontrahent"
+        },
+        {
+            "key": "opis",
+            "path": "Szansa.Opis"
+        },
+        {
+            "key": "wartosc",
+            "path": "Wartość i etap.Wartość szacunkowa"
+        },
+        {
+            "key": "etap",
+            "path": "Wartość i etap.Etap"
+        },
+        {
+            "key": "prawdopodobienstwo",
+            "path": "Wartość i etap.Prawdopodobieństwo"
+        },
+        {
+            "key": "termin",
+            "path": "Wartość i etap.Planowana data zamknięcia"
+        },
+        {
+            "key": "opiekun",
+            "path": "Opieka.Opiekun"
+        },
+        {
+            "key": "wynik",
+            "path": "Wynik.Przyczyna przegranej"
+        }
+    ],
+    "primary_file_name": "crm-szansa-sprzedazowa.bpmn",
+    "primary_process_id": "Process_Crm_Szansa_Sprzedazowa",
+    "key": "crm-szansa-sprzedazowa",
+    "galwork": {
+        "start_groups": [
+            "crm"
+        ],
+        "record_step": "Archiwum szans",
+        "edit_step": "Praca z szansą"
+    }
+}

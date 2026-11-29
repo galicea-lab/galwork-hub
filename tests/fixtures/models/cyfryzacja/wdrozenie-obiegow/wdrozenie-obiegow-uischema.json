@@ -1,8 +1,6 @@
 {
   "ui:order": [
-    "Tytuł",
-    "Nr decyzji",
-    "Typ dokumentu",
+    "dokument_id",
     "Działanie",
     "Obiegi",
     "Tryb",
@@ -58,5 +56,13 @@
   },
   "Uwagi do decyzji": {
     "ui:widget": "textarea"
+  },
+  "dokument_id": {
+    "ui:widget": "AsyncSelectWidget",
+    "ui:options": {
+      "endpoint": "/v1/wf/acts",
+      "sourceName": "Akty wewnętrzne",
+      "sourceType": "Repozytorium dokumentów"
+    }
   }
 }

@@ -1,0 +1,47 @@
+{
+    "description": "Dokumenty Sprawy",
+    "display_name": "Dokumenty Sprawy",
+    "exception_notification_addresses": [],
+    "fault_or_suspend_on_exception": "fault",
+    "metadata_extraction_paths": [
+        {
+            "key": "temat",
+            "path": "Temat"
+        },
+        {
+            "key": "dzial",
+            "path": "Dział"
+        },
+        {
+            "key": "kategorie",
+            "path": "Kategorie"
+        },
+        {
+            "key": "data_rejestracji",
+            "path": "Data rejestracji"
+        },
+        {
+            "key": "autor",
+            "path": "Autor dokumentu"
+        },
+        {
+            "key": "teczka",
+            "path": "Teczka.Teczka Sprawy"
+        },
+        {
+            "key": "sygnatura",
+            "path": "Teczka.Sygnatura dokumentu wg instrukcji kancelaryjnej"
+        },
+        {
+            "key": "ade",
+            "path": "Doręczenie.ade Odbiorcy"
+        }
+    ],
+    "primary_file_name": "dokumenty-sprawy.bpmn",
+    "primary_process_id": "Process_Dokumenty_Sprawy",
+    "galwork": {
+        "record_step": "Archiwum",
+        "edit_step": "Redagowanie",
+        "visibility": "participants"
+    }
+}

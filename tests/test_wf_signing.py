@@ -1,7 +1,7 @@
 # tests/test_wf_signing.py
 # 2026-11-13: wspólny podproces "Podpis dokumentu" (spiffworkflow/wspolne/
 # podpis-dokumentu) wywoływany przez callActivity; kroki systemowe
-# signius.request / signius.wait (wf/services/signing_service.py) z atrapami
+# signius.request / signius.wait (wf/handlers/signius.py) z atrapami
 # konektorów Signius i Paperless.
 from __future__ import annotations
 
@@ -88,8 +88,8 @@ class SigningSubprocessTest(ApiTestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.signius = FakeSignius()
-        for target, value in (('wf.services.signing_service.get_signius_connector', self.signius),
-                              ('wf.services.signing_service.get_paperless_connector',
+        for target, value in (('wf.handlers.signius.get_signius_connector', self.signius),
+                              ('wf.handlers.signius.get_paperless_connector',
                                FakePaperless(self.tmp.name))):
             patcher = mock.patch(target, return_value=value)
             patcher.start()

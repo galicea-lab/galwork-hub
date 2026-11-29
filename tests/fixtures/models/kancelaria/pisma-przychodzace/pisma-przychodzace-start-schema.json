@@ -1,0 +1,40 @@
+{
+  "title": "Nowy wpływ",
+  "description": "Rejestracja wpływu pisma: źródło (e-Doręczenia, papier, skan, e-mail), temat, nadawca i data wpływu. Resztę pól uzupełnia krok „Nowe pismo”.",
+  "type": "object",
+  "properties": {
+    "Źródło": {
+      "type": "string",
+      "title": "Źródło wpływu",
+      "oneOf": [
+        { "const": "e-Doręczenia", "title": "e-Doręczenia (elektronicznie)" },
+        { "const": "papier", "title": "Papier (poczta, złożone w kancelarii)" },
+        { "const": "skan", "title": "Skan dokumentu" },
+        { "const": "e-mail", "title": "E-mail" }
+      ]
+    },
+    "Data wpływu": {
+      "type": "string",
+      "format": "date",
+      "title": "Data wpływu"
+    },
+    "Temat": {
+      "type": "string",
+      "title": "Temat"
+    },
+    "Nadawca": {
+      "type": "object",
+      "title": "Nadawca",
+      "properties": {
+        "Nazwa nadawcy": {
+          "type": "string",
+          "title": "Nazwa nadawcy"
+        },
+        "Adres e-doręczeń": {
+          "type": "string",
+          "title": "Adres e-doręczeń"
+        }
+      }
+    }
+  }
+}

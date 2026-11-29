@@ -1,0 +1,32 @@
+{
+  "title": "Nowy dokument sprawy",
+  "description": "Rejestracja dokumentu. Teczka i numer w teczce są wybierane w kroku „Przypisanie teczki”, wysyłka idzie przez obieg e-Doręczeń.",
+  "type": "object",
+  "properties": {
+    "Temat": {
+      "type": "string",
+      "title": "Temat",
+      "minLength": 3
+    },
+    "Dział": {
+      "type": "string",
+      "title": "Dział"
+    },
+    "Kategorie": {
+      "type": "string",
+      "title": "Kategorie"
+    },
+    "Data rejestracji": {
+      "type": "string",
+      "title": "Data rejestracji"
+    },
+    "Autor dokumentu": {
+      "type": "string",
+      "title": "Autor dokumentu"
+    },
+    "Krótki opis / treść": {
+      "type": "string",
+      "title": "Krótki opis / treść"
+    }
+  }
+}

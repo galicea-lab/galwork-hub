@@ -11,3 +11,6 @@ ds.log
 config/config.ini
 .env
 secret
+# 2026-11-26: katalog obiegów to wolumen (SPIFFWORKFLOW_DIR); lokalnie bywa dowiązaniem
+# do galwork-models, które w obrazie wskazywałoby ścieżkę z maszyny dewelopera
+spiffworkflow

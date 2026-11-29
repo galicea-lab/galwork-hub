@@ -60,6 +60,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
+import re
 import threading
 import uuid
 from typing import Any
@@ -75,6 +76,14 @@ _DEFAULT_STAGING_DIR = os.path.join("data", "paperless_staging")
 # rozróżniamy to od realnego błędu ingestu, żeby DocumentVersion dostał
 # `duplicate`, a nie `failed` (zob. docstring modułu, pkt 3).
 _DUPLICATE_MARKERS = ("existing document", "duplicate")
+# 2026-11-27: "(#123)" w komunikacie duplikatu Paperless-ngx
+_DUPLICATE_ID = re.compile(r"\(#(\d+)\)")
+
+
+def duplicate_id_from_text(text: str | None) -> int | None:
+    """Id istniejącego dokumentu z komunikatu duplikatu albo None."""
+    match = _DUPLICATE_ID.search(str(text or ""))
+    return int(match.group(1)) if match else None
 
 
 def _as_bool(value: str | None, default: bool) -> bool:
@@ -260,6 +269,24 @@ class PaperlessConnector(BaseConnector):
         result = str(task.get("result") or "")
         digits = "".join(ch for ch in result if ch.isdigit())
         return int(digits) if digits else None
+
+    # 2026-11-27: duplikat - id istniejącego dokumentu Paperless, żeby wersja
+    # huba wskazywała na archiwum zamiast zostać bez treści
+    @staticmethod
+    def duplicate_document_id(task: dict) -> int | None:
+        """Id istniejącego dokumentu z wyniku zadania-duplikatu: `related_document`
+        albo `(#123)` w tekście ("It is a duplicate of Tytuł (#123)")."""
+        if task.get("related_document") is not None:
+            return int(task["related_document"])
+        return duplicate_id_from_text(task.get("result"))
+
+    def find_document_by_checksum(self, content: bytes) -> int | None:
+        """Dokument o tej samej treści - Paperless-ngx przechowuje MD5 oryginału
+        (`checksum`), po którym rozpoznaje duplikaty."""
+        checksum = hashlib.md5(content, usedforsecurity=False).hexdigest()
+        results = self._request("get", "/api/documents/", params={
+            "checksum__iexact": checksum, "page_size": 1}).json().get("results") or []
+        return int(results[0]["id"]) if results else None
 
     # ------------------------------------------------------------------
     # dokumenty

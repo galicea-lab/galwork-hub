@@ -1,0 +1,117 @@
+{
+  "title": "Aktywność CRM",
+  "type": "object",
+  "properties": {
+    "Aktywność": {
+      "type": "object",
+      "title": "Aktywność",
+      "properties": {
+        "Data": {
+          "type": "string",
+          "title": "Data aktywności",
+          "format": "date",
+          "x-required-in-steps": [
+            "Rejestracja aktywności"
+          ],
+          "x-permissions": {
+            "Rejestracja aktywności": "editable",
+            "Rejestr aktywności": "readonly"
+          }
+        },
+        "Typ": {
+          "type": "string",
+          "title": "Typ aktywności",
+          "oneOf": [
+            {
+              "const": "telefon",
+              "title": "Telefon"
+            },
+            {
+              "const": "spotkanie",
+              "title": "Spotkanie"
+            },
+            {
+              "const": "e-mail",
+              "title": "E-mail"
+            },
+            {
+              "const": "oferta",
+              "title": "Oferta"
+            },
+            {
+              "const": "inne",
+              "title": "Inne"
+            }
+          ],
+          "x-required-in-steps": [
+            "Rejestracja aktywności"
+          ],
+          "x-permissions": {
+            "Rejestracja aktywności": "editable",
+            "Rejestr aktywności": "readonly"
+          }
+        },
+        "Kontrahent": {
+          "type": "string",
+          "title": "Kontrahent",
+          "x-required-in-steps": [
+            "Rejestracja aktywności"
+          ],
+          "x-permissions": {
+            "Rejestracja aktywności": "editable",
+            "Rejestr aktywności": "readonly"
+          }
+        },
+        "Szansa": {
+          "type": "string",
+          "title": "Szansa (link)",
+          "x-permissions": {
+            "Rejestracja aktywności": "editable",
+            "Rejestr aktywności": "readonly"
+          }
+        },
+        "Opis": {
+          "type": "string",
+          "title": "Opis aktywności",
+          "x-required-in-steps": [
+            "Rejestracja aktywności"
+          ],
+          "x-permissions": {
+            "Rejestracja aktywności": "editable",
+            "Rejestr aktywności": "readonly"
+          }
+        },
+        "Następny krok": {
+          "type": "string",
+          "title": "Następny krok",
+          "x-permissions": {
+            "Rejestracja aktywności": "editable",
+            "Rejestr aktywności": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Rejestracja aktywności": "editable",
+        "Rejestr aktywności": "editable"
+      }
+    },
+    "Opieka": {
+      "type": "object",
+      "title": "Opieka",
+      "properties": {
+        "Opiekun": {
+          "type": "string",
+          "title": "Opiekun",
+          "x-permissions": {
+            "Rejestracja aktywności": "editable",
+            "Rejestr aktywności": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Rejestracja aktywności": "editable",
+        "Rejestr aktywności": "editable"
+      }
+    }
+  }
+}

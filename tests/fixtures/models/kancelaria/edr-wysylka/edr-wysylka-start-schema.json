@@ -1,0 +1,36 @@
+{
+  "title": "Nowa przesyłka EDR",
+  "description": "Odbiorca, adres do doręczeń elektronicznych i dokumenty z Paperless-ngx. Kolejkę wysyłki i potwierdzenia doręczenia prowadzą kolejne kroki obiegu.",
+  "type": "object",
+  "properties": {
+    "odbiorca": {
+      "type": "string",
+      "title": "Odbiorca (nazwa)"
+    },
+    "ade_to": {
+      "type": "string",
+      "title": "Adres do doręczeń elektronicznych odbiorcy",
+      "description": "Np. AE:PL-12345-67890-ABCDE-12",
+      "pattern": "^AE:PL-[0-9]{5}-[0-9]{5}-[A-Z]{5}-[0-9]{2}$"
+    },
+    "subject": {
+      "type": "string",
+      "title": "Temat",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "text_body": {
+      "type": "string",
+      "title": "Treść wiadomości"
+    },
+    "paperless_document_ids": {
+      "type": "array",
+      "title": "Dokumenty z Paperless-ngx (ID)",
+      "description": "Pierwszy dokument jest pismem głównym, kolejne idą jako załączniki.",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  }
+}

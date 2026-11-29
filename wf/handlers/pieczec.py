@@ -1,4 +1,4 @@
-# wf/services/seal_service_tasks.py
+# wf/handlers/pieczec.py
 # 2026-11-17:  pieczęć elektroniczna dokumentu sprawy jako krok systemowy
 # (`serviceTask` z `handler` = pieczec.dokument), np. opublikowany akt
 # wewnętrzny w repozytorium regulacji.
@@ -33,16 +33,17 @@ import dataclasses
 import hashlib
 import logging
 import os
-import uuid
 from datetime import UTC, datetime
 
 from sqlalchemy.orm.attributes import flag_modified
 
 from connector.base import ConnectorConfigError
+from wf import handlers
+from wf.handlers import ServiceContext, ServiceResult, ServiceTaskError
+from wf.handlers._common import add_event, document_by_id, linked_main_document
 from wf.models import Document, DocumentVersion
-from wf.schemas.wf_schemas import DocumentLinkRole, EventType, IngestStatus
-from wf.services import instance_documents, service_tasks
-from wf.services.service_tasks import ServiceContext, ServiceResult, ServiceTaskError
+from wf.schemas.wf_schemas import EventType, IngestStatus
+from wf.services import instance_documents
 
 logger = logging.getLogger(__name__)
 
@@ -72,24 +73,14 @@ def _seal_connector():
 def _target_document(ctx: ServiceContext) -> Document:
   raw = ctx.data.get('dokument_id')
   if raw:
-    try:
-      document = ctx.db.get(Document, uuid.UUID(str(raw)))
-    except (TypeError, ValueError):
-      document = None
-    if document is None:
-      raise ServiceTaskError(f"Brak dokumentu do opieczętowania (dokument_id={raw!r})")
-    return document
-  links = sorted(ctx.instance.document_links,
-                 key=lambda link: (link.role != DocumentLinkRole.MAIN, -link.added_at.timestamp()))
-  if not links:
-    raise ServiceTaskError("Sprawa nie ma dokumentu do opieczętowania - dodaj dokument")
-  return links[0].document
-
-
-def _event(ctx: ServiceContext, event_type: EventType, payload: dict) -> None:
-  from wf.services.process_service import get_service  # bez cyklu importów
-  # bez commita - zapis razem z postępem procesu (ProcessService.advance_system)
-  get_service()._add_event(ctx.db, ctx.instance, event_type, actor=ctx.actor, payload=payload)
+    return document_by_id(ctx, raw, "Brak dokumentu do opieczętowania")
+  document = linked_main_document(ctx)
+  if document is None:
+    # 2026-11-27: czeka na wgranie dokumentu PDF (bez ponawiania)
+    raise handlers.ServiceTaskInputRequired(
+      "Sprawa nie ma dokumentu do opieczętowania - dodaj dokument główny (PDF)",
+      document={'role': 'main', 'pdf': True})
+  return document
 
 
 def _settings(ctx: ServiceContext):
@@ -103,47 +94,57 @@ def _settings(ctx: ServiceContext):
   return settings
 
 
-@service_tasks.handler('pieczec.dokument')
-def seal_document(ctx: ServiceContext) -> ServiceResult:
+@handlers.handler('pieczec.dokument')
+def dokument(ctx: ServiceContext) -> ServiceResult:
   from connector.seal.connector import RemoteSeal, SealError
   from edu.services.sealing import seal_pdf
 
   document = _target_document(ctx)
   sealed = (document.doc_metadata or {}).get('pieczec') or {}
   if sealed.get('version_no') and sealed.get('version_no') == document.current_version_no:
-    return service_tasks.done({'dokument_id': str(document.id), 'pieczec_wersja': sealed['version_no'],
+    return handlers.done({'dokument_id': str(document.id), 'pieczec_wersja': sealed['version_no'],
                                'pieczec_status': 'opieczętowany'})
 
   # odznaczone pole w danych startowych wyłącza ten krok dla tej sprawy.
   if SEAL_OPT_OUT_FIELD in ctx.data and _false(ctx.data[SEAL_OPT_OUT_FIELD]):
-    _event(ctx, EventType.SIGNATURE_COMPLETED, {
+    add_event(ctx, EventType.SIGNATURE_COMPLETED, {
       'document_id': str(document.id), 'mode': SIGNATURE_MODE, 'skipped': True,
       'reason': f'rezygnacja z pieczęci w formularzu ({SEAL_OPT_OUT_FIELD})'})
-    return service_tasks.done({'dokument_id': str(document.id),
+    return handlers.done({'dokument_id': str(document.id),
                                'pieczec_status': 'pominięta (formularz)'})
 
   try:
     source_content = instance_documents.version_content(ctx.db, document)
+  except instance_documents.ContentUnavailableError as exc:
+    # 2026-11-27: treść utracona (brak pliku lokalnie i w archiwum) - czeka na
+    # ponowne wgranie pliku jako nowej wersji, bez ponawiania co `retryMinutes`
+    raise handlers.ServiceTaskInputRequired(
+      f"Plik dokumentu „{document.title}” jest niedostępny (brak w archiwum) - "
+      "dodaj go ponownie jako nową wersję (PDF)",
+      document={'document_id': str(document.id), 'title': document.title, 'pdf': True}) from exc
   except instance_documents.DocumentError as exc:
     raise ServiceTaskError(f"Dokument '{document.title}': {exc}") from exc
   if source_content.mime_type != 'application/pdf':
-    raise ServiceTaskError(f"Pieczęć wymaga PDF - dokument '{document.title}' to "
-                           f"{source_content.file_name}; dodaj wersję PDF i użyj „Sprawdź teraz”")
+    # 2026-11-27: czeka na nową wersję PDF tego dokumentu (bez ponawiania)
+    raise handlers.ServiceTaskInputRequired(
+      f"Pieczęć wymaga PDF - dokument „{document.title}” to {source_content.file_name}; "
+      "dodaj wersję PDF", document={'document_id': str(document.id), 'title': document.title,
+                                    'pdf': True})
 
   # 2026-11-17:  sprawa testowa (wdrożenie obiegu) - bez pieczęci uczelni
   if ctx.instance.usage_mode == 'test':
-    _event(ctx, EventType.SIGNATURE_COMPLETED, {
+    add_event(ctx, EventType.SIGNATURE_COMPLETED, {
       'document_id': str(document.id), 'mode': SIGNATURE_MODE, 'skipped': True,
       'reason': 'sprawa prowadzona w trybie testowym'})
-    return service_tasks.done({'dokument_id': str(document.id), 'pieczec_status': 'pominięta (test)'})
+    return handlers.done({'dokument_id': str(document.id), 'pieczec_status': 'pominięta (test)'})
 
   settings = _settings(ctx)
   if not settings.enabled:
     if _false(ctx.params.get('required')):
-      _event(ctx, EventType.SIGNATURE_COMPLETED, {
+      add_event(ctx, EventType.SIGNATURE_COMPLETED, {
         'document_id': str(document.id), 'mode': SIGNATURE_MODE, 'skipped': True,
         'reason': 'pieczęć wyłączona w konfiguracji ([seal] enabled)'})
-      return service_tasks.done({'dokument_id': str(document.id), 'pieczec_status': 'pominięta'})
+      return handlers.done({'dokument_id': str(document.id), 'pieczec_status': 'pominięta'})
     raise ServiceTaskError("Pieczęć elektroniczna jest wyłączona w konfiguracji huba "
                            "([seal] enabled) - krok czeka na jej włączenie")
 
@@ -153,7 +154,7 @@ def seal_document(ctx: ServiceContext) -> ServiceResult:
   # (keys.<keyid>.sources); domyślnie klucz modelu procesu, jak `edu-pismo`
   source = (ctx.params.get('source') or '').strip() or ctx.instance.process_model_key
   source_version_no = document.current_version_no
-  _event(ctx, EventType.SIGNATURE_REQUESTED, {
+  add_event(ctx, EventType.SIGNATURE_REQUESTED, {
     'document_id': str(document.id), 'version_no': source_version_no, 'mode': SIGNATURE_MODE,
     'keyid': keyid, 'source': source, 'document_sha256': source_content.sha256})
   try:
@@ -177,11 +178,11 @@ def seal_document(ctx: ServiceContext) -> ServiceResult:
   document.doc_metadata = metadata
   flag_modified(document, 'doc_metadata')
   ctx.db.flush()
-  _event(ctx, EventType.SIGNATURE_COMPLETED, {
+  add_event(ctx, EventType.SIGNATURE_COMPLETED, {
     'document_id': str(document.id), 'mode': SIGNATURE_MODE, 'keyid': keyid,
     'seal': remote.subject(), 'version_no': version_no, 'source_version_no': source_version_no,
     'document_sha256': source_content.sha256, 'signed_sha256': signed_sha256})
-  return service_tasks.done({'dokument_id': str(document.id), 'pieczec_wersja': version_no,
+  return handlers.done({'dokument_id': str(document.id), 'pieczec_wersja': version_no,
                              'pieczec_status': 'opieczętowany'})
 
 
@@ -210,7 +211,7 @@ def _add_sealed_version(ctx: ServiceContext, document: Document, source_name: st
   except Exception as exc:  # Paperless chwilowo niedostępny - zostaje `staged`
     logger.warning('Pieczęć %s: wysyłka do Paperless nie powiodła się: %s', document.id, exc)
     version.ingest_error = str(exc)[:1000]
-  _event(ctx, EventType.DOCUMENT_VERSION_ADDED, {
+  add_event(ctx, EventType.DOCUMENT_VERSION_ADDED, {
     'document_id': str(document.id), 'version_no': version_no, 'sha256': version.sha256,
     'label': version.label})
   return version_no

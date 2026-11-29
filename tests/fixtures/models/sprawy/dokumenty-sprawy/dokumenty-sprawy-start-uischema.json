@@ -1,0 +1,37 @@
+{
+  "ui:order": [
+    "Temat",
+    "Dział",
+    "Kategorie",
+    "Data rejestracji",
+    "Autor dokumentu",
+    "Krótki opis / treść"
+  ],
+  "Temat": {
+    "ui:autofocus": true
+  },
+  "Dział": {
+    "ui:widget": "AsyncSelectWidget",
+    "ui:options": {
+      "endpoint": "/v1/wf/dictionaries/dzialy",
+      "sourceName": "Działy"
+    }
+  },
+  "Kategorie": {
+    "ui:widget": "AsyncSelectWidget",
+    "ui:options": {
+      "endpoint": "/v1/wf/dictionaries/kategorie-spraw",
+      "sourceName": "Kategorie spraw"
+    }
+  },
+  "Autor dokumentu": {
+    "ui:widget": "AsyncSelectWidget",
+    "ui:options": {
+      "endpoint": "/v1/wf/users",
+      "sourceName": "<Użytkownicy i grupy>"
+    }
+  },
+  "Krótki opis / treść": {
+    "ui:widget": "textarea"
+  }
+}

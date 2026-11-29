@@ -1,0 +1,896 @@
+{
+  "title": "Projekt-PR",
+  "type": "object",
+  "x-print": [
+    {
+      "template": "projekt_Task_08.html.j2",
+      "label": "Karta projektu",
+      "tasks": [
+        "Task_08",
+        "Task_04"
+      ]
+    }
+  ],
+  "properties": {
+    "Nazwa projektu": {
+      "type": "string",
+      "title": "Nazwa projektu",
+      "x-permissions": {
+        "Inicjowanie projektu": "editable",
+        "Opis projektu": "editable",
+        "Planowanie przebiegu działań i zakupów": "readonly",
+        "Konsultacje": "none",
+        "Akceptacja planu działań": "none",
+        "W realizacji": "readonly",
+        "Akceptacja wykonania": "none",
+        "Wdrożenie": "none",
+        "Eksploatacja": "none",
+        "Zakończony": "readonly",
+        "Porzucony": "readonly"
+      },
+      "x-required-in-steps": [
+        "Inicjowanie projektu"
+      ]
+    },
+    "Definicja": {
+      "type": "object",
+      "properties": {
+        "Cel projektu": {
+          "type": "string",
+          "title": "Cel projektu",
+          "x-permissions": {
+            "Inicjowanie projektu": "editable",
+            "Opis projektu": "editable",
+            "Planowanie przebiegu działań i zakupów": "readonly",
+            "Konsultacje": "readonly",
+            "Akceptacja planu działań": "readonly",
+            "W realizacji": "readonly",
+            "Akceptacja wykonania": "readonly",
+            "Wdrożenie": "readonly",
+            "Eksploatacja": "none",
+            "Zakończony": "readonly",
+            "Porzucony": "readonly"
+          }
+        },
+        "Projekt nadrzędny": {
+          "type": "string",
+          "title": "Projekt nadrzędny",
+          "x-permissions": {
+            "Inicjowanie projektu": "editable",
+            "Opis projektu": "editable",
+            "Planowanie przebiegu działań i zakupów": "readonly",
+            "Konsultacje": "readonly",
+            "Akceptacja planu działań": "readonly",
+            "W realizacji": "readonly",
+            "Akceptacja wykonania": "readonly",
+            "Wdrożenie": "readonly",
+            "Eksploatacja": "none",
+            "Zakończony": "readonly",
+            "Porzucony": "readonly"
+          }
+        },
+        "Termin": {
+          "type": "string",
+          "format": "date",
+          "title": "Termin",
+          "x-permissions": {
+            "Inicjowanie projektu": "editable",
+            "Opis projektu": "editable",
+            "Planowanie przebiegu działań i zakupów": "editable",
+            "Konsultacje": "readonly",
+            "Akceptacja planu działań": "readonly",
+            "W realizacji": "readonly",
+            "Akceptacja wykonania": "readonly",
+            "Wdrożenie": "readonly",
+            "Eksploatacja": "none",
+            "Zakończony": "readonly",
+            "Porzucony": "readonly"
+          }
+        },
+        "Kierownik projektu": {
+          "type": "string",
+          "title": "Kierownik projektu",
+          "x-permissions": {
+            "Inicjowanie projektu": "editable",
+            "Opis projektu": "editable",
+            "Planowanie przebiegu działań i zakupów": "editable",
+            "Konsultacje": "readonly",
+            "Akceptacja planu działań": "readonly",
+            "W realizacji": "readonly",
+            "Akceptacja wykonania": "readonly",
+            "Wdrożenie": "readonly",
+            "Eksploatacja": "none",
+            "Zakończony": "none",
+            "Porzucony": "none"
+          }
+        },
+        "Uczestnicy": {
+          "type": "string",
+          "title": "Uczestnicy",
+          "x-permissions": {
+            "Inicjowanie projektu": "editable",
+            "Opis projektu": "editable",
+            "Planowanie przebiegu działań i zakupów": "editable",
+            "Konsultacje": "readonly",
+            "Akceptacja planu działań": "readonly",
+            "W realizacji": "readonly",
+            "Akceptacja wykonania": "readonly",
+            "Wdrożenie": "readonly",
+            "Eksploatacja": "none",
+            "Zakończony": "readonly",
+            "Porzucony": "readonly"
+          }
+        },
+        "Wydatki według planu": {
+          "type": "number",
+          "title": "Wydatki według planu",
+          "readOnly": true,
+          "x-permissions": {
+            "Inicjowanie projektu": "readonly",
+            "Opis projektu": "readonly",
+            "Planowanie przebiegu działań i zakupów": "readonly",
+            "Konsultacje": "readonly",
+            "Akceptacja planu działań": "readonly",
+            "W realizacji": "readonly",
+            "Akceptacja wykonania": "readonly",
+            "Wdrożenie": "readonly",
+            "Eksploatacja": "none",
+            "Zakończony": "readonly",
+            "Porzucony": "readonly"
+          }
+        },
+        "Budżet": {
+          "type": "number",
+          "title": "Budżet",
+          "readOnly": true,
+          "x-permissions": {
+            "Inicjowanie projektu": "readonly",
+            "Opis projektu": "readonly",
+            "Planowanie przebiegu działań i zakupów": "readonly",
+            "Konsultacje": "readonly",
+            "Akceptacja planu działań": "readonly",
+            "W realizacji": "readonly",
+            "Akceptacja wykonania": "readonly",
+            "Wdrożenie": "readonly",
+            "Eksploatacja": "none",
+            "Zakończony": "readonly",
+            "Porzucony": "readonly"
+          }
+        },
+        "Planowana pracochłonność": {
+          "type": "number",
+          "title": "Planowana pracochłonność",
+          "readOnly": true,
+          "x-permissions": {
+            "Inicjowanie projektu": "readonly",
+            "Opis projektu": "readonly",
+            "Planowanie przebiegu działań i zakupów": "readonly",
+            "Konsultacje": "readonly",
+            "Akceptacja planu działań": "readonly",
+            "W realizacji": "readonly",
+            "Akceptacja wykonania": "readonly",
+            "Wdrożenie": "readonly",
+            "Eksploatacja": "none",
+            "Zakończony": "readonly",
+            "Porzucony": "readonly"
+          }
+        }
+      },
+      "title": "Definicja",
+      "x-permissions": {
+        "Inicjowanie projektu": "editable",
+        "Opis projektu": "editable",
+        "Planowanie przebiegu działań i zakupów": "editable",
+        "Konsultacje": "editable",
+        "Akceptacja planu działań": "editable",
+        "W realizacji": "editable",
+        "Akceptacja wykonania": "editable",
+        "Wdrożenie": "editable",
+        "Eksploatacja": "none",
+        "Zakończony": "editable",
+        "Porzucony": "editable"
+      }
+    },
+    "Kto akceptuje rozpoczęcie projektu": {
+      "type": "string",
+      "title": "Kto akceptuje rozpoczęcie projektu",
+      "x-permissions": {
+        "Inicjowanie projektu": "none",
+        "Opis projektu": "editable",
+        "Planowanie przebiegu działań i zakupów": "editable",
+        "Konsultacje": "none",
+        "Akceptacja planu działań": "readonly",
+        "W realizacji": "readonly",
+        "Akceptacja wykonania": "readonly",
+        "Wdrożenie": "readonly",
+        "Eksploatacja": "none",
+        "Zakończony": "readonly",
+        "Porzucony": "readonly"
+      }
+    },
+    "Kto akceptuje ropoczęcie wdrożenia": {
+      "type": "string",
+      "title": "Kto akceptuje ropoczęcie wdrożenia",
+      "x-permissions": {
+        "Inicjowanie projektu": "none",
+        "Opis projektu": "none",
+        "Planowanie przebiegu działań i zakupów": "none",
+        "Konsultacje": "none",
+        "Akceptacja planu działań": "none",
+        "W realizacji": "editable",
+        "Akceptacja wykonania": "readonly",
+        "Wdrożenie": "readonly",
+        "Eksploatacja": "none",
+        "Zakończony": "readonly",
+        "Porzucony": "readonly"
+      }
+    },
+    "Efekty": {
+      "type": "object",
+      "properties": {
+        "Opis": {
+          "type": "string",
+          "title": "Opis",
+          "x-permissions": {
+            "Inicjowanie projektu": "none",
+            "Opis projektu": "editable",
+            "Planowanie przebiegu działań i zakupów": "editable",
+            "Konsultacje": "editable",
+            "Akceptacja planu działań": "none",
+            "W realizacji": "editable",
+            "Akceptacja wykonania": "readonly",
+            "Wdrożenie": "editable",
+            "Eksploatacja": "none",
+            "Zakończony": "readonly",
+            "Porzucony": "readonly"
+          }
+        },
+        "Link": {
+          "type": "string",
+          "title": "Link do efektów",
+          "x-permissions": {
+            "Inicjowanie projektu": "none",
+            "Opis projektu": "editable",
+            "Planowanie przebiegu działań i zakupów": "editable",
+            "Konsultacje": "editable",
+            "Akceptacja planu działań": "none",
+            "W realizacji": "editable",
+            "Akceptacja wykonania": "readonly",
+            "Wdrożenie": "editable",
+            "Eksploatacja": "none",
+            "Zakończony": "readonly",
+            "Porzucony": "readonly"
+          }
+        },
+        "Dokumentacja": {
+          "type": "string",
+          "title": "Dokumentacja",
+          "x-permissions": {
+            "Inicjowanie projektu": "none",
+            "Opis projektu": "editable",
+            "Planowanie przebiegu działań i zakupów": "editable",
+            "Konsultacje": "editable",
+            "Akceptacja planu działań": "none",
+            "W realizacji": "editable",
+            "Akceptacja wykonania": "readonly",
+            "Wdrożenie": "editable",
+            "Eksploatacja": "none",
+            "Zakończony": "readonly",
+            "Porzucony": "readonly"
+          }
+        }
+      },
+      "title": "Efekty",
+      "x-permissions": {
+        "Inicjowanie projektu": "none",
+        "Opis projektu": "editable",
+        "Planowanie przebiegu działań i zakupów": "editable",
+        "Konsultacje": "readonly",
+        "Akceptacja planu działań": "none",
+        "W realizacji": "editable",
+        "Akceptacja wykonania": "readonly",
+        "Wdrożenie": "editable",
+        "Eksploatacja": "none",
+        "Zakończony": "readonly",
+        "Porzucony": "readonly"
+      }
+    },
+    "Obsługa serwiowa": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "title": "Obsługa serwiowa",
+      "readOnly": true,
+      "x-permissions": {
+        "Inicjowanie projektu": "none",
+        "Opis projektu": "none",
+        "Planowanie przebiegu działań i zakupów": "none",
+        "Konsultacje": "none",
+        "Akceptacja planu działań": "none",
+        "W realizacji": "none",
+        "Akceptacja wykonania": "none",
+        "Wdrożenie": "none",
+        "Eksploatacja": "readonly",
+        "Zakończony": "none",
+        "Porzucony": "none"
+      }
+    },
+    "Ramowy plan projektu": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Termin": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Termin",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Kamień milowy": {
+            "type": "boolean",
+            "title": "Kamień milowy",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Element nadrzędny - do usunięcia": {
+            "type": "string",
+            "title": "Element nadrzędny - do usunięcia",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Pracochłonność": {
+            "type": "number",
+            "title": "Pracochłonność",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Etap / cel (definicja PSP)": {
+            "type": "string",
+            "title": "Etap / cel (definicja PSP)",
+            "readOnly": true,
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "none",
+              "Planowanie przebiegu działań i zakupów": "none",
+              "Konsultacje": "none",
+              "Akceptacja planu działań": "none",
+              "W realizacji": "none",
+              "Akceptacja wykonania": "none",
+              "Wdrożenie": "none",
+              "Eksploatacja": "readonly",
+              "Zakończony": "none",
+              "Porzucony": "none"
+            }
+          },
+          "Element PSP": {
+            "type": "string",
+            "title": "Element PSP",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Opis skrócony do 20 znaków": {
+            "type": "string",
+            "title": "Opis skrócony do 20 znaków",
+            "readOnly": true,
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "none",
+              "Planowanie przebiegu działań i zakupów": "none",
+              "Konsultacje": "none",
+              "Akceptacja planu działań": "none",
+              "W realizacji": "none",
+              "Akceptacja wykonania": "none",
+              "Wdrożenie": "none",
+              "Eksploatacja": "readonly",
+              "Zakończony": "none",
+              "Porzucony": "none"
+            }
+          }
+        }
+      },
+      "title": "Ramowy plan projektu",
+      "x-permissions": {
+        "Inicjowanie projektu": "none",
+        "Opis projektu": "editable",
+        "Planowanie przebiegu działań i zakupów": "editable",
+        "Konsultacje": "readonly",
+        "Akceptacja planu działań": "readonly",
+        "W realizacji": "editable",
+        "Akceptacja wykonania": "readonly",
+        "Wdrożenie": "readonly",
+        "Eksploatacja": "readonly",
+        "Zakończony": "readonly",
+        "Porzucony": "readonly"
+      }
+    },
+    "Lista działań": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Zadanie służące realizacji celu": {
+            "type": "string",
+            "title": "Zadanie służące realizacji celu",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "none",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Planowana wartość wskaźnika na koniec okresu": {
+            "type": "string",
+            "title": "Planowana wartość wskaźnika na koniec okresu",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "none",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Planowana pracochłonność": {
+            "type": "number",
+            "title": "Planowana pracochłonność",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "none",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Uwagi": {
+            "type": "string",
+            "title": "Uwagi",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "none",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Wskaźnik określający stopień osiągnięcia celu": {
+            "type": "string",
+            "title": "Wskaźnik określający stopień osiągnięcia celu",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "none",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Element PSP": {
+            "type": "string",
+            "title": "Element PSP",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "none",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          }
+        }
+      },
+      "title": "Lista działań",
+      "x-permissions": {
+        "Inicjowanie projektu": "none",
+        "Opis projektu": "none",
+        "Planowanie przebiegu działań i zakupów": "editable",
+        "Konsultacje": "readonly",
+        "Akceptacja planu działań": "readonly",
+        "W realizacji": "editable",
+        "Akceptacja wykonania": "readonly",
+        "Wdrożenie": "readonly",
+        "Eksploatacja": "readonly",
+        "Zakończony": "readonly",
+        "Porzucony": "readonly"
+      }
+    },
+    "Zakupy planowane w ramach projektu": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Element PSP": {
+            "type": "string",
+            "title": "Element PSP",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Uwagi": {
+            "type": "string",
+            "title": "Uwagi",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Ilość": {
+            "type": "number",
+            "title": "Ilość",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "j.m.": {
+            "type": "string",
+            "title": "j.m.",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Wartość szacunkowa brutto": {
+            "type": "number",
+            "title": "Wartość szacunkowa brutto",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Przedmiot wraz z opisem": {
+            "type": "string",
+            "title": "Przedmiot wraz z opisem",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          }
+        }
+      },
+      "title": "Zakupy planowane w ramach projektu",
+      "x-permissions": {
+        "Inicjowanie projektu": "none",
+        "Opis projektu": "editable",
+        "Planowanie przebiegu działań i zakupów": "editable",
+        "Konsultacje": "readonly",
+        "Akceptacja planu działań": "readonly",
+        "W realizacji": "editable",
+        "Akceptacja wykonania": "readonly",
+        "Wdrożenie": "readonly",
+        "Eksploatacja": "readonly",
+        "Zakończony": "readonly",
+        "Porzucony": "readonly"
+      }
+    },
+    "Lista przetargów": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Przetarg": {
+            "type": "string",
+            "title": "Przetarg",
+            "x-permissions": {
+              "Inicjowanie projektu": "none",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          }
+        }
+      },
+      "title": "Lista przetargów",
+      "x-permissions": {
+        "Inicjowanie projektu": "none",
+        "Opis projektu": "editable",
+        "Planowanie przebiegu działań i zakupów": "editable",
+        "Konsultacje": "readonly",
+        "Akceptacja planu działań": "readonly",
+        "W realizacji": "editable",
+        "Akceptacja wykonania": "readonly",
+        "Wdrożenie": "readonly",
+        "Eksploatacja": "readonly",
+        "Zakończony": "readonly",
+        "Porzucony": "readonly"
+      }
+    },
+    "Finansowanie": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Opis": {
+            "type": "string",
+            "title": "Opis",
+            "x-permissions": {
+              "Inicjowanie projektu": "editable",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "editable",
+              "Akceptacja planu działań": "editable",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "editable",
+              "Porzucony": "editable"
+            }
+          },
+          "Kwota": {
+            "type": "number",
+            "title": "Kwota",
+            "x-permissions": {
+              "Inicjowanie projektu": "editable",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          },
+          "Żródło finansowania": {
+            "type": "string",
+            "title": "Żródło finansowania",
+            "x-permissions": {
+              "Inicjowanie projektu": "editable",
+              "Opis projektu": "editable",
+              "Planowanie przebiegu działań i zakupów": "editable",
+              "Konsultacje": "readonly",
+              "Akceptacja planu działań": "readonly",
+              "W realizacji": "editable",
+              "Akceptacja wykonania": "readonly",
+              "Wdrożenie": "readonly",
+              "Eksploatacja": "readonly",
+              "Zakończony": "readonly",
+              "Porzucony": "readonly"
+            }
+          }
+        }
+      },
+      "title": "Finansowanie",
+      "x-permissions": {
+        "Inicjowanie projektu": "editable",
+        "Opis projektu": "editable",
+        "Planowanie przebiegu działań i zakupów": "editable",
+        "Konsultacje": "readonly",
+        "Akceptacja planu działań": "readonly",
+        "W realizacji": "editable",
+        "Akceptacja wykonania": "readonly",
+        "Wdrożenie": "readonly",
+        "Eksploatacja": "readonly",
+        "Zakończony": "readonly",
+        "Porzucony": "readonly"
+      }
+    },
+    "link Azure DevOps": {
+      "type": "string",
+      "title": "link Azure DevOps",
+      "x-permissions": {
+        "Inicjowanie projektu": "editable",
+        "Opis projektu": "editable",
+        "Planowanie przebiegu działań i zakupów": "editable",
+        "Konsultacje": "readonly",
+        "Akceptacja planu działań": "none",
+        "W realizacji": "editable",
+        "Akceptacja wykonania": "readonly",
+        "Wdrożenie": "readonly",
+        "Eksploatacja": "readonly",
+        "Zakończony": "readonly",
+        "Porzucony": "readonly"
+      }
+    },
+    "Zespół Ms Teams": {
+      "type": "string",
+      "title": "Zespół Ms Teams",
+      "x-permissions": {
+        "Inicjowanie projektu": "editable",
+        "Opis projektu": "editable",
+        "Planowanie przebiegu działań i zakupów": "editable",
+        "Konsultacje": "readonly",
+        "Akceptacja planu działań": "readonly",
+        "W realizacji": "editable",
+        "Akceptacja wykonania": "readonly",
+        "Wdrożenie": "readonly",
+        "Eksploatacja": "readonly",
+        "Zakończony": "readonly",
+        "Porzucony": "readonly"
+      }
+    },
+    "link Gitlab": {
+      "type": "string",
+      "title": "link Gitlab",
+      "x-permissions": {
+        "Inicjowanie projektu": "editable",
+        "Opis projektu": "editable",
+        "Planowanie przebiegu działań i zakupów": "editable",
+        "Konsultacje": "readonly",
+        "Akceptacja planu działań": "readonly",
+        "W realizacji": "editable",
+        "Akceptacja wykonania": "readonly",
+        "Wdrożenie": "readonly",
+        "Eksploatacja": "readonly",
+        "Zakończony": "readonly",
+        "Porzucony": "readonly"
+      }
+    },
+    "PSP / nadrzedny projekt": {
+      "type": "string",
+      "title": "PSP / nadrzedny projekt",
+      "x-permissions": {
+        "Inicjowanie projektu": "editable",
+        "Opis projektu": "editable",
+        "Planowanie przebiegu działań i zakupów": "editable",
+        "Konsultacje": "readonly",
+        "Akceptacja planu działań": "readonly",
+        "W realizacji": "editable",
+        "Akceptacja wykonania": "readonly",
+        "Wdrożenie": "readonly",
+        "Eksploatacja": "readonly",
+        "Zakończony": "readonly",
+        "Porzucony": "readonly"
+      }
+    }
+  },
+  "required": [
+    "Nazwa projektu"
+  ]
+}

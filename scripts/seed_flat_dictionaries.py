@@ -116,7 +116,7 @@ STATIC_ENTRIES: dict[str, list[tuple[str, str]]] = {
 # w wierszach już istniejących. "rodzaj-pisma-studenta": adresat (szczebel,
 # który rozstrzyga; None = wskazuje student w sekcji ADRESAT) i opinie
 # potrzebne przed decyzją - czyta je krok `edu.studia-studenta`
-# (wf/services/edu_service_tasks.py), bramki procesu prosby studenta kierują
+# (wf/handlers/edu.py), bramki procesu prosby studenta kierują
 # wg nich sprawę. Wyznaczone z pól sekcji DECYZJA każdego rodzaju (kto ma tam
 # opinię/decyzję) - DO WERYFIKACJI przez dziekanat.
 STATIC_EXTRA: dict[str, dict[str, dict]] = {

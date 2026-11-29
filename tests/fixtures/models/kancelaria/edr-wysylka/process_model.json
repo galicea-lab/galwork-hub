@@ -3,8 +3,32 @@
     "display_name": "Wysyłka e-Doręczeń",
     "exception_notification_addresses": [],
     "fault_or_suspend_on_exception": "fault",
-    "metadata_extraction_paths": null,
+    "metadata_extraction_paths": [
+        {
+            "key": "subject",
+            "path": "subject"
+        },
+        {
+            "key": "odbiorca",
+            "path": "odbiorca"
+        },
+        {
+            "key": "ade_to",
+            "path": "ade_to"
+        },
+        {
+            "key": "message_id",
+            "path": "message_id"
+        }
+    ],
     "primary_file_name": "edr-wysylka.bpmn",
     "primary_process_id": "Process_Edr_Wysylka",
-    "key": "edr-wysylka"
+    "key": "edr-wysylka",
+    "galwork": {
+        "start_groups": [
+            "kancelaria"
+        ],
+        "record_step": "Potwierdzenie doręczenia",
+        "edit_step": "Przygotowanie przesyłki"
+    }
 }

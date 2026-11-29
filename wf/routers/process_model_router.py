@@ -11,7 +11,7 @@ pm/routers/projects.py (sesja synchroniczna SQLAlchemy przez api.dependencies.ge
 (Uuid, JSON z wariantem JSONB) i zarejestrowano w alembic/env.py, więc tabele
 da się utworzyć zarówno na PostgreSQL, jak i na SQLite (TODO.md pkt 1/7).
 Publikowanie wersji liczy `content_hash` z plików BPMN - ten sam plik jest
-potem parsowany przez wf/engine.py przy starcie instancji.
+potem parsowany przez wf/engine/runtime.py przy starcie instancji.
 
 2026-10-05: wszystkie endpointy wymagają zalogowania (get_current_wf_user),
 a zapis definicji dodatkowo grupy administracyjnej z `keycloak.admin_groups`

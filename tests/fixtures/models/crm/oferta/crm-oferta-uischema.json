@@ -1,0 +1,64 @@
+{
+  "ui:order": [
+    "Oferta",
+    "Wysyłka",
+    "Akceptacja",
+    "Wynik"
+  ],
+  "Oferta": {
+    "ui:order": [
+      "Kontrahent",
+      "Osoba kontaktowa",
+      "Szansa",
+      "Przedmiot oferty",
+      "Wartość netto",
+      "Wartość brutto",
+      "Termin ważności",
+      "Warunki płatności"
+    ],
+    "Przedmiot oferty": {
+      "ui:widget": "textarea"
+    }
+  },
+  "Wysyłka": {
+    "ui:order": [
+      "Adres e-Doręczeń",
+      "Dokumenty oferty (Paperless ID)",
+      "Opiekun"
+    ],
+    "Opiekun": {
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/users",
+        "sourceName": "Opiekun oferty",
+        "sourceType": "Kartoteka Użytkowników"
+      }
+    }
+  },
+  "Akceptacja": {
+    "ui:order": [
+      "Kierownik CRM",
+      "Uwagi akceptacji"
+    ],
+    "Kierownik CRM": {
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/users",
+        "sourceName": "Kierownik akceptujący ofertę",
+        "sourceType": "Kartoteka Użytkowników"
+      }
+    },
+    "Uwagi akceptacji": {
+      "ui:widget": "textarea"
+    }
+  },
+  "Wynik": {
+    "ui:order": [
+      "Data przyjęcia",
+      "Uwagi końcowe"
+    ],
+    "Uwagi końcowe": {
+      "ui:widget": "textarea"
+    }
+  }
+}

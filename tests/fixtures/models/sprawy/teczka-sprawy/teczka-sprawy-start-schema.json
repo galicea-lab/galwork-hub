@@ -1,0 +1,41 @@
+{
+  "title": "Nowa teczka sprawy",
+  "description": "Opis sprawy i dane teczki; numer w rejestrze, datę założenia i osobę rejestrującą nadaje obieg (krok „Numer teczki”).",
+  "type": "object",
+  "required": [
+    "Krótki opis  sprawy"
+  ],
+  "properties": {
+    "Krótki opis  sprawy": {
+      "type": "string",
+      "title": "Krótki opis sprawy",
+      "minLength": 3
+    },
+    "Dział": {
+      "type": "string",
+      "title": "Dział"
+    },
+    "Kategoria spraw": {
+      "type": "string",
+      "title": "Kategoria spraw"
+    },
+    "Dane teczki": {
+      "type": "object",
+      "title": "Dane teczki",
+      "properties": {
+        "JRWA": {
+          "type": "string",
+          "title": "JRWA"
+        },
+        "Kategoria archiwizacji": {
+          "type": "string",
+          "title": "Kategoria archiwizacji"
+        }
+      }
+    },
+    "Termin realizacji": {
+      "type": "string",
+      "title": "Termin realizacji"
+    }
+  }
+}

@@ -74,18 +74,37 @@ class FormSpecUnitTest(unittest.TestCase):
 
     spec = build_spec_json([
       ('proc_test.bpmn', ProcessFileType.BPMN, BPMN_FORMS),
+      # 2026-11-28: pliki formularza startowego muszą być w wersji modelu -
+      # referencja do brakującego pliku to teraz błąd (FormRenderError).
+      ('start.json', ProcessFileType.JSON_SCHEMA, START_SCHEMA),
+      ('start.uischema.json', ProcessFileType.UI_SCHEMA, START_UI),
       ('ocena.json', ProcessFileType.JSON_SCHEMA, OCENA_SCHEMA),
       ('ocena.uischema.json', ProcessFileType.UI_SCHEMA, OCENA_UI),
       ('diagram.dmn', ProcessFileType.DMN, '<definitions/>'),
     ])
 
-    self.assertEqual(spec['forms'], {'ocena': OCENA_SCHEMA})
-    self.assertEqual(spec['uischemas'], {'ocena': OCENA_UI})
+    self.assertEqual(spec['forms'], {'ocena': OCENA_SCHEMA, 'start': START_SCHEMA})
+    self.assertEqual(spec['uischemas'], {'ocena': OCENA_UI, 'start': START_UI})
     self.assertEqual(spec['form_files'], {
       'start_1': {'schema': 'start.json', 'ui': 'start.uischema.json'},
       'task_recenzja': {'schema': 'ocena.json', 'ui': 'ocena.uischema.json'},
     })
     self.assertEqual(spec['start_form'], {'task_id': 'start_1'})
+
+  def test_build_spec_json_rejects_missing_form_file(self):
+    # 2026-11-28: BPMN wskazuje plik, którego nie ma wśród plików wersji -
+    # indeks formularzy zgłasza to jako błąd (wcześniej cichy pusty formularz).
+    from wf.services.process_service import FormRenderError, build_spec_json
+
+    with self.assertRaises(FormRenderError) as ctx:
+      build_spec_json([
+        ('proc_test.bpmn', ProcessFileType.BPMN, BPMN_FORMS),
+        ('ocena.json', ProcessFileType.JSON_SCHEMA, OCENA_SCHEMA),
+        ('ocena.uischema.json', ProcessFileType.UI_SCHEMA, OCENA_UI),
+      ])
+
+    self.assertIn('start_1', str(ctx.exception))
+    self.assertIn('start.json', str(ctx.exception))
 
   def test_build_spec_json_without_forms_has_no_start_form(self):
     from wf.services.process_service import build_spec_json

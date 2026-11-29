@@ -1,0 +1,110 @@
+{#-  pismo wychodzące w sprawie (odpowiedź na pismo strony, doręczane przez e-Doręczenia). -#}
+{#- Obieg: sprawy/dokumenty-sprawy | krok: Task_03 "Redagowanie" | formularz: dokumenty-sprawy-schema.json | priorytet: A #}
+{% extends "_wzory/pismo.html.j2" %}
+{% import "_base/makra.j2" as m %}
+{%- set dane = f if (f is defined and f) else {} -%}
+
+{%- set tytul = "PISMO W SPRAWIE" -%}
+
+{%- set temat = m.w1(dane, "Temat") | trim -%}
+{%- set kategorie = m.w1(dane, "Kategorie") | trim -%}
+{%- set data_rejestracji = m.w1(dane, "Data rejestracji") | trim -%}
+{%- set autor = m.w1(dane, "Autor dokumentu") | trim -%}
+{%- set komu_przekazac = m.w1(dane, "Komu przekazać") | trim -%}
+{%- set tresc_sprawy = m.w1(dane, "Krótki opis / treść") | trim -%}
+{%- set mapa_dzialow = {"0": "……", "1": "DZ1", "2": "DZ2", "3": "DZ3"} -%}
+{%- set dzial_kod = m.w1(dane, "Dział") | trim -%}
+{%- set dzial = (mapa_dzialow.get(dzial_kod, dzial_kod) if dzial_kod else "……") -%}
+
+{%- set adresat_ksiazki = m.w(dane, "Doręczenie", "Z książki adresowej") | trim -%}
+{%- set adresat_tradycyjny = m.w(dane, "Doręczenie", "Adres tradycyjny") | trim -%}
+{%- set ade_odbiorcy = m.w(dane, "Doręczenie", "ade Odbiorcy") | trim -%}
+{%- set podobieg_doreczenia = m.w(dane, "Doręczenie", "Podobieg doręczenia") | trim -%}
+{%- set proces_doreczania = m.w(dane, "Doręczenie", "Proces doręczania") | trim -%}
+
+{%- set nr_teczki = m.w(dane, "Teczka", "Teczka Sprawy") | trim -%}
+{%- set kolejny_nr = m.w(dane, "Teczka", "kolejny nr w teczce") | trim -%}
+{%- set sygnatura = m.w(dane, "Teczka", "Sygnatura dokumentu wg instrukcji kancelaryjnej") | trim -%}
+{%- set rocznik = m.w(dane, "Systemowe", "Bieżący rok") | trim -%}
+{%- set prefix = m.w(dane, "Systemowe", "prefix numeru teczki") | trim -%}
+{%- set srodek = m.w(dane, "Systemowe", "środek numeru teczki") | trim -%}
+
+{%- set znak_teczki = (prefix ~ srodek ~ "/" ~ kolejny_nr) if (prefix or srodek or kolejny_nr) else '' -%}
+{%- set znak = sygnatura or znak_teczki or "……" -%}
+{%- set podtytul = ("w sprawie: " ~ temat) if temat else '' -%}
+{%- set nr_dokumentu = ("Teczka nr " ~ (nr_teczki or "……") ~ (", poz. " ~ kolejny_nr if kolejny_nr else '') ~ (", rok " ~ rocznik if rocznik else '')) if (nr_teczki or kolejny_nr) else '' -%}
+{%- set sposob_czesci = ([proces_doreczania] if proces_doreczania else []) + ([("podobieg: " ~ podobieg_doreczenia)] if podobieg_doreczenia else []) -%}
+{%- set sposob_doreczenia = sposob_czesci | join(", ") -%}
+
+{%- set data_rej = (data_rejestracji ~ " r.") if (data_rejestracji and data_rejestracji[-1:] not in ('.', 'r')) else data_rejestracji -%}
+
+{%- set adresat_linie = [
+     ("pogrubienie", adresat_ksiazki or "……"),
+     ("dane", adresat_tradycyjny),
+     ("dane", ("Adres do doręczeń elektronicznych (ADE): " ~ ade_odbiorcy) if ade_odbiorcy else '')] -%}
+
+{%- set rodo_cel = "rozpatrzenie sprawy zarejestrowanej w Uczelni, udzielenie odpowiedzi stronie oraz doręczenie pisma i przechowywanie akt sprawy" -%}
+{%- set rodo_podstawa = "art. 6 ust. 1 lit. c i e RODO w związku z art. 35 i art. 104 ustawy z dnia 14 czerwca 1960 r. – Kodeks postępowania administracyjnego oraz przepisami o narodowym zasobie archiwalnym i archiwach" -%}
+
+{% block wstep_dodatkowy %}
+<p>W odpowiedzi na pismo strony z dnia <span class="wypelnienie">……</span> r., znak: <span class="wypelnienie">……</span>, zarejestrowane w Uczelni w dniu <span class="wypelnienie">{{ data_rej or "……" }}</span> pod sygnaturą <span class="wypelnienie">{{ znak }}</span>, w sprawie: <strong>{{ temat or "……" }}</strong>, działając w imieniu Uczelni, uprzejmie informuję, co następuje.</p>
+{% endblock %}
+
+{% block tresc_pisma %}
+{{ m.sekcja("Rozstrzygnięcie sprawy") }}
+<p>Po rozpatrzeniu sprawy, zapoznaniu się z dokumentacją zgromadzoną w teczce sprawy nr <span class="wypelnienie">{{ nr_teczki or "……" }}</span> oraz z ustaleniami komórki organizacyjnej <span class="wypelnienie">{{ dzial }}</span>, Uczelnia rozstrzyga sprawę w sposób przedstawiony poniżej.</p>
+{%- if tresc_sprawy %}
+<p>{{ tresc_sprawy }}</p>
+{%- else %}
+<p>Treść rozstrzygnięcia: {{ m.linia('34em') }}</p>
+{%- endif %}
+
+{{ m.sekcja("Uzasadnienie") }}
+<p>Rozstrzygnięcie opiera się na piśmie strony oraz na dokumentach dołączonych do akt sprawy, w tym na dokumentach zakwalifikowanych do kategorii sprawy: <span class="wypelnienie">{{ kategorie or "……" }}</span>. Sprawę prowadzi {{ autor or "osoba wskazana w adnotacjach" }}, a jej załatwienie powierzono komórce organizacyjnej {{ dzial }}.</p>
+<p>Przy ocenie sprawy uwzględniono obowiązujące w Uczelni regulacje wewnętrzne, w szczególności Regulamin organizacyjny Uczelni oraz instrukcję kancelaryjną i jednolity rzeczowy wykaz akt, a także zasadę rozstrzygania sprawy bez zbędnej zwłoki, określoną w art. 35 ustawy z dnia 14 czerwca 1960 r. – Kodeks postępowania administracyjnego.</p>
+{%- if komu_przekazac %}
+<p>Pismo, zgodnie z obiegiem dokumentu, przekazuje się do wiadomości i dalszej realizacji: {{ komu_przekazac }}.</p>
+{%- endif %}
+<p>Mając na uwadze stan faktyczny i prawny opisany powyżej, rozstrzygnięcie jest uzasadnione i znajduje oparcie w dokumentacji sprawy.</p>
+
+{{ m.sekcja("Informacja o sposobie załatwienia sprawy") }}
+<p>Sprawę uznaje się za załatwioną z dniem wydania niniejszego pisma. Pismo zostanie doręczone stronie przez e-Doręczenia{% if sposob_doreczenia %} – tryb i podobieg doręczenia: <span class="wypelnienie">{{ sposob_doreczenia }}</span>{% endif %}{% if ade_odbiorcy %}, na adres do doręczeń elektronicznych: <span class="wypelnienie">{{ ade_odbiorcy }}</span>{% endif %}. Datę i sposób doręczenia odnotowuje się w adnotacjach zamieszczonych na końcu pisma.</p>
+<p>Informacji w sprawie udziela osoba prowadząca sprawę: <span class="wypelnienie">{{ autor or "……" }}</span>, komórka organizacyjna: <span class="wypelnienie">{{ dzial }}</span>. Odpowiedzi na pismo udziela się w formie pisemnej; pismo nie jest decyzją administracyjną i nie służy od niego odwołanie.</p>
+{% endblock %}
+
+{% block zestawienie %}
+{{ m.sekcja("Dane sprawy") }}
+{{ m.tabela(["Element", "Wartość"], [
+  ["Temat sprawy", temat or "……"],
+  ["Kategoria sprawy", kategorie or "……"],
+  ["Komórka organizacyjna", dzial],
+  ["Data rejestracji w Uczelni", data_rejestracji or "……"],
+  ["Autor dokumentu (osoba prowadząca sprawę)", autor or "……"],
+  ["Komu przekazać", komu_przekazac or "……"],
+  ["Teczka sprawy", nr_teczki or "……"],
+  ["Sygnatura wg instrukcji kancelaryjnej", sygnatura or "……"],
+], "kompaktowa") }}
+{% endblock %}
+
+{% block zalaczniki %}
+{{ m.sekcja("Załączniki") }}
+<ol class="zalaczniki">
+  <li>{{ m.linia('34em') }}</li>
+</ol>
+<p class="drobny">Rodzaj i liczbę załączników wpisuje się zgodnie z wykazem dokumentów sprawy; w przypadku braku załączników wpisuje się „bez załączników”.</p>
+{% endblock %}
+
+{% block podpisy %}
+{{ m.podpisy([("Rektor Uczelni", "", data), ("Osoba prowadząca sprawę", autor, data_rejestracji)]) }}
+<p class="pieczec">(pieczęć urzędowa i podpis Rektora · podpis osoby prowadzącej sprawę)</p>
+{% endblock %}
+
+{% block adnotacje %}
+{{ m.adnotacje([
+  ("Osoba prowadząca sprawę", autor or "……"),
+  ("Komórka organizacyjna", dzial),
+  ("Data rejestracji pisma", data_rejestracji or ""),
+  ("Sposób doręczenia", sposob_doreczenia),
+  ("Data doręczenia i podpis odbiorcy", ""),
+]) }}
+{% endblock %}

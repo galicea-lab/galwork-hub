@@ -756,6 +756,9 @@ class ProcessInstance(Base):
         TZ, nullable=False, server_default=func.now(), onupdate=func.now())
     next_wakeup_at: Mapped[datetime | None] = mapped_column(TZ)
     error_message: Mapped[str | None] = mapped_column(Text)
+    # 2026-11-27: krok systemowy czeka na dane od użytkownika
+    # ({element, step, message, fields}) - ServiceTaskInputRequired
+    input_request: Mapped[dict[str, Any] | None] = mapped_column(json_type())
     error_task_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True))
     lock_version: Mapped[int] = mapped_column(Integer, nullable=False,
                                               server_default=text("0"))
@@ -964,11 +967,11 @@ class PurchaseRequest(Base):
     wyliczony PRZEZ SERWIS (wf/services/purchase_request_service.py) w
     chwili złożenia wniosku - z kwoty, `expense_type`, `project_code` i
     konfiguracji `[zakupy]` (config/config.ini) - i zapisany tu, bo silnik
-    BPMN w tym hubie nie ma scriptTasków (wf/engine.py), więc nie może
+    BPMN w tym hubie nie ma scriptTasków (wf/engine/runtime.py), więc nie może
     sam przeliczyć warunków gatewayów; obieg `wniosek-zakupowy.bpmn` tylko
     ODCZYTUJE te flagi jako dane startowe procesu (patrz warunki
     sequenceFlow w tym pliku - NIE `chosen_path`, żeby silnik nie
-    wstrzyknął tu przypadkiem ręcznego wyboru, zob. wf/decisions.py)."""
+    wstrzyknął tu przypadkiem ręcznego wyboru, zob. wf/engine/decisions.py)."""
     __tablename__ = "purchase_request"
     __table_args__ = (
         Index("ix_purchase_request_contact", "contact_id"),

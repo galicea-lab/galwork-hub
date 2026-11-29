@@ -16,13 +16,13 @@ Kontekst architektoniczny (2026-10-09):
     we Frappe przez whitelisted `record_signius_document`/`update_status`
     w `.../student_correspondence/student_correspondence.py`).
 
-WAŻNE OGRANICZENIE: `wf/engine.py` (zob. komentarz na początku tego pliku)
+WAŻNE OGRANICZENIE: `wf/engine/runtime.py` (zob. komentarz na początku tego pliku)
 NIE wykonuje `serviceTask`/`scriptTask` - `script_engine` jest wyłączony,
 silnik rozumie tylko `userTask`/`manualTask`. W BPMN nie da się więc dziś
 wymodelować "Service Task: poproś o podpis", który silnik sam by wywołał.
 2026-11-13: dla dokumentów huba podpis jest już krokiem procesu -
 wspólny podproces spiffworkflow/wspolne/podpis-dokumentu (serviceTask
-signius.request/signius.wait, wf/services/signing_service.py). Te endpointy
+signius.request/signius.wait, wf/handlers/signius.py). Te endpointy
 zostają dla korespondencji studenckiej we Frappe.
 Te endpointy są więc - jak `wf/routers/edr_paperless_api.py` dla e-Doręczeń - akcjami
 wywoływanymi z zewnątrz (np. przyciskiem w UI po zakończeniu zadania

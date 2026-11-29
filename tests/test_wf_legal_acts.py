@@ -165,11 +165,64 @@ class LegalActsTest(_Base):
         self.upload(repo, content=PDF2, name='poprawka.pdf', document_id=act)
         [task] = self.open_tasks(repo)
         self.complete(repo, task, {'chosen_path': 'f6'})  # data z formularza = 2026-01-01
-        error = self.client.get(f'/v1/wf/process-instances/{repo}').json()['error_message']
-        self.assertIn('później niż poprzednia', error)
+        state = self.client.get(f'/v1/wf/process-instances/{repo}').json()
+        self.assertIn('później niż poprzednia', state['error_message'])
+        # 2026-11-27: zła data to dane od użytkownika - bez ponawiania, z polem do poprawy
+        self.assertIsNone(state['next_wakeup_at'])
+        self.assertEqual([f['key'] for f in state['input_request']['fields']], ['Obowiązuje od'])
         self.db.expire_all()
         v2 = self.db.query(DocumentVersion).filter_by(document_id=uuid.UUID(act), version_no=2).one()
         self.assertIsNone(v2.effective_from)
+
+        response = self.client.post(f'/v1/wf/process-instances/{repo}/input',
+                                    json={'data': {'Obowiązuje od': '2026-09-01'}})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertIsNone(response.json()['input_request'])
+        self.assertIsNone(response.json()['error_message'])
+        self.db.expire_all()
+        v2 = self.db.query(DocumentVersion).filter_by(document_id=uuid.UUID(act), version_no=2).one()
+        self.assertEqual(v2.effective_from.isoformat(), '2026-09-01')
+
+    # 2026-11-27: rejestracja ręczna bez daty - sprawa czeka na dane, nie na timer
+    def test_missing_effective_date_waits_for_input(self):
+        repo = self.start('dokumenty', {'Tytuł dokumentu': 'O cyfryzacji'})
+        self.upload(repo['id'], role='main')
+        woken = self.client.post(f"/v1/wf/process-instances/{repo['id']}/wake").json()
+        request = woken['input_request']
+        self.assertEqual((request['element'], request['step']), ('Od', 'Od'))
+        self.assertIn('Podaj datę wejścia w życie', request['message'])
+        self.assertNotIn('Sprawdź teraz', request['message'])
+        self.assertEqual([f['key'] for f in request['fields']], ['Obowiązuje od'])
+        self.assertIsNone(woken['next_wakeup_at'])
+        self.assertEqual(self.open_tasks(repo['id']), [])
+        # ponowne "Sprawdź teraz" nie dubluje wpisu w dzienniku
+        self.client.post(f"/v1/wf/process-instances/{repo['id']}/wake")
+        self.db.expire_all()
+        events = [e for e in self.db.query(ProcessEvent).all()
+                  if str(e.process_instance_id) == repo['id']
+                  and e.event_type == 'service_task_input_required'
+                  and e.payload.get('element') == 'Od']
+        self.assertEqual(len(events), 1)
+
+        url = f"/v1/wf/process-instances/{repo['id']}/input"
+        self.assertEqual(self.client.post(url, json={'data': {'Tytuł dokumentu': 'Inny'}}).status_code, 422)
+        self.assertEqual(self.client.post(url, json={'data': {'Obowiązuje od': ''}}).status_code, 422)
+        # model bez formularza startowego - złą datę odrzuca sam krok, sprawa dalej czeka
+        bad = self.client.post(url, json={'data': {'Obowiązuje od': '2026-13-45'}}).json()
+        self.assertIn('nie jest datą', bad['input_request']['message'])
+        self.assertIsNone(bad['next_wakeup_at'])
+
+        response = self.client.post(url, json={'data': {'Obowiązuje od': '2026-03-01'}})
+        self.assertEqual(response.status_code, 200, response.text)
+        done = response.json()
+        self.assertIsNone(done['input_request'])
+        self.assertIsNone(done['error_message'])
+        self.assertEqual([t.name for t in self.open_tasks(repo['id'])], ['Repozytorium dokumentów'])
+        self.db.expire_all()
+        version = self.db.query(DocumentVersion).one()
+        self.assertEqual(version.effective_from.isoformat(), '2026-03-01')
+        # sprawa już nie czeka na dane
+        self.assertEqual(self.client.post(url, json={'data': {'Obowiązuje od': '2026-03-02'}}).status_code, 409)
 
     def test_relation_to_unregistered_document_is_rejected(self):
         parent = self.start('zarzadzenie')

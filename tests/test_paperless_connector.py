@@ -199,6 +199,15 @@ class PaperlessConnectorTest(unittest.TestCase):
     self.assertFalse(paperless_connector.PaperlessConnector.is_duplicate_task(
       {'result': 'some other failure'}))
 
+  # 2026-11-27: id istniejącego dokumentu z wyniku zadania-duplikatu
+  def test_duplicate_document_id(self):
+    duplicate_id = paperless_connector.PaperlessConnector.duplicate_document_id
+    self.assertEqual(duplicate_id(
+      {'result': 'Not consuming akt.pdf: It is a duplicate of Akt 2026 (#77).'}), 77)
+    self.assertEqual(duplicate_id({'related_document': '15', 'result': 'duplicate (#77)'}), 15)
+    # bez "(#id)" - żadnych cyfr sklejanych z tytułu (np. "Akt 2026")
+    self.assertIsNone(duplicate_id({'result': 'Not consuming akt.pdf: It is a duplicate of Akt 2026.'}))
+
   # --- dokumenty -------------------------------------------------------
   def test_get_document(self):
     session = _install_fake_requests()

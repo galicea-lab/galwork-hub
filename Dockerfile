@@ -52,7 +52,9 @@ RUN cp config/config.ini.example config/config.ini
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 #RUN chmod 777 /app
-RUN chown -R galwork:galwork /app
+# 2026-11-26: punkt montowania katalogu obiegów (spiffworkflow jest w .dockerignore -
+# lokalnie to dowiązanie do galwork-models, w obrazie dawało ścieżkę dewelopera).
+RUN mkdir -p /app/spiffworkflow && chown -R galwork:galwork /app
 
 USER galwork
 

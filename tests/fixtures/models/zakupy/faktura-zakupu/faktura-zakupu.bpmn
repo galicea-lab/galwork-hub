@@ -45,9 +45,9 @@
     </bpmn:serviceTask>
     <bpmn:endEvent id="End_Zaakceptowana" name="Zaakceptowana" />
     <bpmn:endEvent id="End_Odrzucona" name="Odrzucona" />
-    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_main" targetRef="Task_Opis" />
-    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Opis" targetRef="Task_Akceptacja" />
-    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Akceptacja" targetRef="GW_Decyzja" />
+    <bpmn:sequenceFlow id="Flow_Opis_merytoryczny" sourceRef="StartEvent_main" targetRef="Task_Opis" />
+    <bpmn:sequenceFlow id="Flow_Akceptacja" sourceRef="Task_Opis" targetRef="Task_Akceptacja" />
+    <bpmn:sequenceFlow id="Flow_Decyzja_Akceptacja" sourceRef="Task_Akceptacja" targetRef="GW_Decyzja" />
     <bpmn:sequenceFlow id="Flow_Zatwierdz" name="Zatwierdź" sourceRef="GW_Decyzja" targetRef="Service_Zatwierdz" />
     <bpmn:sequenceFlow id="Flow_Poprawa" name="Do poprawy" sourceRef="GW_Decyzja" targetRef="Task_Opis">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_Poprawa'</bpmn:conditionExpression>
@@ -55,8 +55,8 @@
     <bpmn:sequenceFlow id="Flow_Odrzuc" name="Odrzuć" sourceRef="GW_Decyzja" targetRef="Service_Odrzuc">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_Odrzuc'</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_4" sourceRef="Service_Zatwierdz" targetRef="End_Zaakceptowana" />
-    <bpmn:sequenceFlow id="Flow_5" sourceRef="Service_Odrzuc" targetRef="End_Odrzucona" />
+    <bpmn:sequenceFlow id="Flow_Zaakceptowana" sourceRef="Service_Zatwierdz" targetRef="End_Zaakceptowana" />
+    <bpmn:sequenceFlow id="Flow_Odrzucona" sourceRef="Service_Odrzuc" targetRef="End_Odrzucona" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram_Process_Faktura_zakupu">
     <bpmndi:BPMNPlane id="Plane_Process_Faktura_zakupu" bpmnElement="Process_Faktura_zakupu">
@@ -68,14 +68,14 @@
       <bpmndi:BPMNShape id="Service_Odrzuc_di" bpmnElement="Service_Odrzuc"><dc:Bounds x="590" y="200" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="End_Zaakceptowana_di" bpmnElement="End_Zaakceptowana"><dc:Bounds x="752" y="62" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="End_Odrzucona_di" bpmnElement="End_Odrzucona"><dc:Bounds x="752" y="222" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="78" y="140" /><di:waypoint x="210" y="140" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="210" y="140" /><di:waypoint x="370" y="140" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="370" y="140" /><di:waypoint x="505" y="140" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Opis_merytoryczny_di" bpmnElement="Flow_Opis_merytoryczny"><di:waypoint x="78" y="140" /><di:waypoint x="210" y="140" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Akceptacja_di" bpmnElement="Flow_Akceptacja"><di:waypoint x="210" y="140" /><di:waypoint x="370" y="140" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decyzja_Akceptacja_di" bpmnElement="Flow_Decyzja_Akceptacja"><di:waypoint x="370" y="140" /><di:waypoint x="505" y="140" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Zatwierdz_di" bpmnElement="Flow_Zatwierdz"><di:waypoint x="505" y="140" /><di:waypoint x="640" y="80" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Poprawa_di" bpmnElement="Flow_Poprawa"><di:waypoint x="505" y="165" /><di:waypoint x="505" y="320" /><di:waypoint x="210" y="320" /><di:waypoint x="210" y="180" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Odrzuc_di" bpmnElement="Flow_Odrzuc"><di:waypoint x="505" y="140" /><di:waypoint x="640" y="240" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="640" y="80" /><di:waypoint x="770" y="80" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="640" y="240" /><di:waypoint x="770" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Zaakceptowana_di" bpmnElement="Flow_Zaakceptowana"><di:waypoint x="640" y="80" /><di:waypoint x="770" y="80" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Odrzucona_di" bpmnElement="Flow_Odrzucona"><di:waypoint x="640" y="240" /><di:waypoint x="770" y="240" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

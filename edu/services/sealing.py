@@ -11,7 +11,7 @@
 #      albo `instance_error`.
 #
 # Pieczętowanie działa w tle (wątek), poza żądaniem użytkownika, z
-# ponawianiem. Silnik nie wykonuje service tasków (wf/engine.py), więc to
+# ponawianiem. Silnik nie wykonuje service tasków (wf/engine/runtime.py), więc to
 # jedyna droga. Ręczne ponowienie: POST /v1/edu/jform/sprawa/seal.
 #
 # Konfiguracja: sekcja [seal] (config.ini.example), zmienne SEAL_<KLUCZ>.

@@ -1,0 +1,46 @@
+{
+  "ui:order": [
+    "Oferta",
+    "Wysyłka",
+    "Akceptacja"
+  ],
+  "Oferta": {
+    "ui:order": [
+      "Kontrahent",
+      "Osoba kontaktowa",
+      "Przedmiot oferty",
+      "Wartość netto",
+      "Termin ważności"
+    ],
+    "Przedmiot oferty": {
+      "ui:widget": "textarea"
+    }
+  },
+  "Wysyłka": {
+    "ui:order": [
+      "Adres e-Doręczeń",
+      "Opiekun"
+    ],
+    "Opiekun": {
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/users",
+        "sourceName": "Opiekun oferty",
+        "sourceType": "Kartoteka Użytkowników"
+      }
+    }
+  },
+  "Akceptacja": {
+    "ui:order": [
+      "Kierownik CRM"
+    ],
+    "Kierownik CRM": {
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/users",
+        "sourceName": "Kierownik akceptujący ofertę",
+        "sourceType": "Kartoteka Użytkowników"
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # tests/test_wf_call_activity.py
 # 2026-11-13: callActivity wywołujący proces z innego modelu
 # (wf/services/process_service.py::called_versions/pin_called_versions,
-# wf/engine.py::build_spec).
+# wf/engine/runtime.py::build_spec).
 """Proces nadrzędny „Umowa” wywołuje proces „Podpis” z osobnego modelu."""
 from __future__ import annotations
 

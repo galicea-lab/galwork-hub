@@ -113,7 +113,7 @@ class _Base(ApiTestCase):
         self.addCleanup(self.tmp.cleanup)
         self.paperless = FakePaperless(self.tmp.name)
         for target in ('connector.paperless.get_connector',
-                       'wf.services.signing_service.get_paperless_connector'):
+                       'wf.handlers.signius.get_paperless_connector'):
             patcher = mock.patch(target, return_value=self.paperless)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -252,14 +252,20 @@ class RepositoryRegistrationTest(_Base):
         self.publish('dokumenty', 'Process_Dokumenty', REPO)
         instance = self.start('dokumenty')
         self.assertEqual(self.open_tasks(instance['id']), [])
-        self.assertIsNotNone(self.client.get(
-            f"/v1/wf/process-instances/{instance['id']}").json()['next_wakeup_at'])
+        # 2026-11-27: czeka na wgranie dokumentu głównego - bez timera
+        state = self.client.get(f"/v1/wf/process-instances/{instance['id']}").json()
+        self.assertIsNone(state['next_wakeup_at'])
+        self.assertEqual(state['input_request']['document']['role'], 'main')
+        self.assertEqual(state['input_request']['fields'], [])
+        url = f"/v1/wf/process-instances/{instance['id']}/input"
+        self.assertEqual(self.client.post(url, json={'data': {}}).status_code, 409)
 
+        # wgranie pliku od razu wykonuje krok - bez "Sprawdź teraz"
         self.assertEqual(self.upload(instance['id'], role='main').status_code, 201)
-        woken = self.client.post(f"/v1/wf/process-instances/{instance['id']}/wake")
-        self.assertEqual(woken.status_code, 200, woken.text)
         self.assertEqual([t.name for t in self.open_tasks(instance['id'])],
                          ['Repozytorium dokumentów'])
+        self.assertIsNone(self.client.get(
+            f"/v1/wf/process-instances/{instance['id']}").json()['input_request'])
 
     def test_published_order_is_registered_with_same_document(self):
         self.publish('dokumenty', 'Process_Dokumenty', REPO)

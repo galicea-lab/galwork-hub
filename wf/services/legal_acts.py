@@ -19,7 +19,7 @@ Status prawny na dzień - kody jak w polu "Status" formularzy regulacji:
   * ustawiane ręcznie w repozytorium (krok "Zmiana statusu"): 2 Unieważniony,
     4 Wygasły - mają pierwszeństwo przed wyliczonymi.
 
-Kroki systemowe (serviceTask):
+Kroki systemowe (serviceTask, wf/handlers/akty.py):
   * `akty.obowiazuje_od` - data wejścia w życie bieżącej wersji dokumentu
     (z pól wskazanych właściwością `dateField`), powiązanie tej wersji
     z oczekującą zmianą (tekst jednolity),
@@ -40,16 +40,13 @@ from wf.models import (
     Document,
     DocumentRelation,
     DocumentRelationType,
-    DocumentVersion,
     HumanTask,
     ProcessInstance,
     ProcessInstanceDocument,
     ProcessModel,
     ProcessModelVersion,
 )
-from wf.schemas.wf_schemas import DocumentLinkRole, EventType, ProcessInstanceStatus
-from wf.services import service_tasks
-from wf.services.service_tasks import ServiceContext, ServiceResult, ServiceTaskError
+from wf.schemas.wf_schemas import DocumentLinkRole, ProcessInstanceStatus
 
 #: modele procesów, których dokument główny jest aktem w repozytorium
 ACT_MODELS: tuple[str, ...] = ('dokumenty',)
@@ -117,7 +114,7 @@ class ActState:
 
 # --- repozytorium ----------------------------------------------------------
 
-def _repository_links(db: Session, document_ids: Iterable[uuid.UUID] | None = None):
+def repository_links(db: Session, document_ids: Iterable[uuid.UUID] | None = None):
     """(dokument, instancja repozytorium) dla aktów (najnowsza nieanulowana instancja)."""
     stmt = (select(ProcessInstanceDocument.document_id, ProcessInstance)
             .join(ProcessInstance, ProcessInstance.id == ProcessInstanceDocument.process_instance_id)
@@ -136,7 +133,7 @@ def _repository_links(db: Session, document_ids: Iterable[uuid.UUID] | None = No
 
 
 def repository_instance(db: Session, document_id: uuid.UUID) -> ProcessInstance | None:
-    return _repository_links(db, [document_id]).get(document_id)
+    return repository_links(db, [document_id]).get(document_id)
 
 
 def latest_form_data(db: Session, instance: ProcessInstance | None) -> dict[str, Any]:
@@ -212,7 +209,7 @@ def act_state(db: Session, document: Document, on: date | None = None) -> ActSta
     other_ids = {r.source_document_id if r.target_document_id == document.id else r.target_document_id
                  for r in relations}
     others = {d.id: d for d in db.execute(select(Document).where(Document.id.in_(other_ids))).scalars()}
-    other_instances = _repository_links(db, other_ids) if other_ids else {}
+    other_instances = repository_links(db, other_ids) if other_ids else {}
     other_data = {doc_id: latest_form_data(db, inst) for doc_id, inst in other_instances.items()}
 
     amended_by, amends, repeals = [], [], []
@@ -260,7 +257,7 @@ def act_state(db: Session, document: Document, on: date | None = None) -> ActSta
 
 def act_options(db: Session, query: str | None, limit: int, *, can_see_restricted) -> list[dict]:
     """Opcje wyboru aktu (`AsyncSelectWidget`): value = id dokumentu."""
-    links = _repository_links(db)
+    links = repository_links(db)
     documents = {d.id: d for d in db.execute(
         select(Document).where(Document.id.in_(list(links)))).scalars()} if links else {}
     needle = (query or '').strip().lower()
@@ -279,158 +276,3 @@ def act_options(db: Session, query: str | None, limit: int, *, can_see_restricte
         options.append({'value': str(document_id), 'label': label})
     options.sort(key=lambda o: o['label'])
     return options[:limit]
-
-
-# --- kroki systemowe --------------------------------------------------------
-
-def _get_path(data: Mapping[str, Any], path: str) -> Any:
-    node: Any = data
-    for part in path.split('.'):
-        if not isinstance(node, Mapping) or part not in node:
-            return None
-        node = node[part]
-    return node
-
-
-def _first_date(data: Mapping[str, Any], paths: str | None) -> date | None:
-    for path in (p.strip() for p in (paths or '').split(',')):
-        if not path:
-            continue
-        value = _get_path(data, path)
-        if not value:
-            continue
-        try:
-            return date.fromisoformat(str(value)[:10])
-        except ValueError as exc:
-            raise ServiceTaskError(f"Pole '{path}' nie jest datą: {value!r}") from exc
-    return None
-
-
-def _ids(value: Any) -> list[uuid.UUID]:
-    items = value if isinstance(value, list) else ([value] if value else [])
-    result = []
-    for item in items:
-        raw = item.get('value') if isinstance(item, Mapping) else item
-        if not raw:
-            continue
-        try:
-            result.append(uuid.UUID(str(raw)))
-        except ValueError as exc:
-            raise ServiceTaskError(f"Nieprawidłowy identyfikator aktu: {raw!r}") from exc
-    return result
-
-
-def _context_document(ctx: ServiceContext) -> Document:
-    raw = ctx.data.get('dokument_id')
-    document = None
-    if raw:
-        try:
-            document = ctx.db.get(Document, uuid.UUID(str(raw)))
-        except ValueError:
-            document = None
-    else:
-        links = sorted(ctx.instance.document_links,
-                       key=lambda link: (link.role != DocumentLinkRole.MAIN, -link.added_at.timestamp()))
-        document = links[0].document if links else None
-    if document is None:
-        raise ServiceTaskError("Brak dokumentu aktu (dokument_id) - dodaj dokument do sprawy")
-    return document
-
-
-def _event(ctx: ServiceContext, instance: ProcessInstance, event_type: EventType, payload: dict) -> None:
-    from wf.services.process_service import get_service  # bez cyklu importów
-    # bez commita - zapis razem z postępem procesu (ProcessService.advance_system)
-    get_service()._add_event(ctx.db, instance, event_type, actor=ctx.actor, payload=payload)
-
-
-@service_tasks.handler('akty.obowiazuje_od')
-def effective_from_step(ctx: ServiceContext) -> ServiceResult:
-    """Data wejścia w życie bieżącej wersji aktu. Wersja, która ma już datę,
-    nie jest zmieniana. Gdy akt ma oczekującą zmianę (relacja "zmienia" bez
-    tekstu jednolitego), wersja staje się jej tekstem jednolitym i dostaje
-    datę zmiany; inaczej datę z pól `dateField`."""
-    document = _context_document(ctx)
-    version = document.current_version or (document.versions[-1] if document.versions else None)
-    if version is None:
-        raise ServiceTaskError(f"Dokument '{document.title}' nie ma żadnej wersji pliku")
-    if version.effective_from is not None:
-        return service_tasks.done({'dokument_id': str(document.id),
-                                   'obowiazuje_od': version.effective_from.isoformat()})
-
-    pending = ctx.db.execute(
-        select(DocumentRelation).where(DocumentRelation.target_document_id == document.id,
-                                       DocumentRelation.relation_type == DocumentRelationType.AMENDS,
-                                       DocumentRelation.target_version_no.is_(None))
-        .order_by(DocumentRelation.effective_from)).scalars().all()
-    # oczekująca zmiana ma pierwszeństwo - pole formularza może jeszcze
-    # zawierać datę pierwotnej redakcji
-    effective = (pending[-1].effective_from if pending
-                 else _first_date(ctx.data, ctx.params.get('dateField')))
-    if effective is None:
-        raise ServiceTaskError("Podaj datę wejścia w życie (pole "
-                               f"{ctx.params.get('dateField') or 'dateField'}) i użyj „Sprawdź teraz”")
-    previous = [v.effective_from for v in document.versions
-                if v.effective_from is not None and v.version_no != version.version_no]
-    if previous and effective <= max(previous):
-        raise ServiceTaskError(
-            f"Nowa redakcja musi wchodzić w życie później niż poprzednia ({max(previous)}), "
-            f"a podano {effective} - popraw datę i użyj „Sprawdź teraz”")
-    version.effective_from = effective
-    linked = [r for r in pending if r.effective_from <= effective]
-    for relation in linked:
-        relation.target_version_no = version.version_no
-    ctx.db.flush()
-    _event(ctx, ctx.instance, EventType.DOCUMENT_VERSION_ADDED, {
-        'document_id': str(document.id), 'version_no': version.version_no,
-        'effective_from': effective.isoformat(),
-        'consolidates': [str(r.source_document_id) for r in linked]})
-    return service_tasks.done({'dokument_id': str(document.id), 'obowiazuje_od': effective.isoformat()})
-
-
-@service_tasks.handler('akty.relacje')
-def relations_step(ctx: ServiceContext) -> ServiceResult:
-    """Relacje publikowanego aktu: "zmienia" (`amendsField`) i "uchyla"
-    (`repealsField`) od daty jego wejścia w życie (`dateField`). Ponowne
-    wykonanie nie dubluje relacji. Instancje repozytorium aktów docelowych
-    dostają zdarzenie w dzienniku."""
-    document = _context_document(ctx)
-    effective = _first_date(ctx.data, ctx.params.get('dateField'))
-    if effective is None and document.current_version is not None:
-        effective = document.current_version.effective_from
-    wanted = [(DocumentRelationType.AMENDS, target)
-              for target in _ids(_get_path(ctx.data, ctx.params.get('amendsField') or ''))]
-    wanted += [(DocumentRelationType.REPEALS, target)
-               for target in _ids(_get_path(ctx.data, ctx.params.get('repealsField') or ''))]
-    if not wanted:
-        return service_tasks.done({'relacje': []})
-    if effective is None:
-        raise ServiceTaskError("Akt zmieniający/uchylający wymaga daty wejścia w życie")
-
-    targets = _repository_links(ctx.db, [t for _k, t in wanted])
-    created = []
-    for kind, target_id in wanted:
-        if target_id == document.id:
-            raise ServiceTaskError("Akt nie może zmieniać ani uchylać samego siebie")
-        if target_id not in targets:
-            raise ServiceTaskError(f"Akt {target_id} nie jest zarejestrowany w repozytorium")
-        exists = ctx.db.execute(select(DocumentRelation.id).where(
-            DocumentRelation.source_document_id == document.id,
-            DocumentRelation.target_document_id == target_id,
-            DocumentRelation.relation_type == kind)).first()
-        if exists:
-            continue
-        ctx.db.add(DocumentRelation(
-            source_document_id=document.id, target_document_id=target_id, relation_type=kind,
-            effective_from=effective, process_instance_id=ctx.instance.id,
-            created_by_id=ctx.actor.id))
-        created.append({'typ': kind.value, 'akt': str(target_id)})
-        _event(ctx, targets[target_id], EventType.DOCUMENT_RELATION_ADDED, {
-            'relation_type': kind.value, 'source_document_id': str(document.id),
-            'source_title': document.title, 'effective_from': effective.isoformat(),
-            'source_instance_id': str(ctx.instance.id)})
-    ctx.db.flush()
-    if created:
-        _event(ctx, ctx.instance, EventType.DOCUMENT_RELATION_ADDED, {
-            'document_id': str(document.id), 'relations': created,
-            'effective_from': effective.isoformat()})
-    return service_tasks.done({'relacje': created})

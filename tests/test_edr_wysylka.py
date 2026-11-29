@@ -39,10 +39,18 @@ class EdrWysylkaBase(ApiTestCase):
     from wf.services.filesystem_sync import sync_folder
 
     self.user = self.create_user()
+    self.mail_user = self.create_user(email='poczta@example.org', name='poczta',
+                                      keycloak_sub='sub-poczta')
     self.system = self.create_user(email='cron@example.org', name='cron', keycloak_sub='sub-cron')
-    self.current_user = CurrentUser(
+    # 2026-11-28: przygotowanie - każdy pracownik kancelarii,
+    # zatwierdzenie - rola poczty (`kancelaria-poczta`), kolejka - `edr-system`
+    self.clerk = CurrentUser(
       id=self.user.id, sub=self.user.keycloak_sub, username=self.user.name,
       email=self.user.email, display_name=self.user.name, groups=frozenset({'kancelaria'}))
+    self.approver = CurrentUser(
+      id=self.mail_user.id, sub='sub-poczta', username=self.mail_user.name,
+      email='poczta@example.org', display_name='Poczta', groups=frozenset({'kancelaria-poczta'}))
+    self.current_user = self.clerk
     self.cron = CurrentUser(
       id=self.system.id, sub='sub-cron', username='cron', email='cron@example.org',
       display_name='Cron', groups=frozenset({'edr-system'}))
@@ -68,14 +76,26 @@ class EdrWysylkaBase(ApiTestCase):
     self.db.expire_all()
     return self.db.query(ProcessInstance).one()
 
-  def start_and_approve(self, document_ids=(10, 11)) -> None:
+  def prepare_shipment(self, document_ids=(10, 11)) -> None:
+    """Start sprawy i przygotowanie przesyłki (rola kancelarii)."""
     response = self.client.post('/v1/wf/process-instances', json={
       'process_model_key': 'edr-wysylka', 'title': 'Odpowiedź na wezwanie', 'data': {}})
     self.assertEqual(response.status_code, 201, response.text)
     self.complete('Przygotowanie przesyłki', {
       'odbiorca': 'Urząd', 'ade_to': ADE, 'subject': 'Odpowiedź na wezwanie',
       'text_body': 'W załączeniu odpowiedź.', 'paperless_document_ids': list(document_ids)})
-    self.complete('Zatwierdzenie wysyłki', {'chosen_path': '__default__'})
+
+  def approve(self, chosen_path: str = '__default__') -> None:
+    """Zatwierdzenie wysyłki przez rolę poczty (`kancelaria-poczta`)."""
+    self.current_user = self.approver
+    try:
+      self.complete('Zatwierdzenie wysyłki', {'chosen_path': chosen_path})
+    finally:
+      self.current_user = self.clerk
+
+  def start_and_approve(self, document_ids=(10, 11)) -> None:
+    self.prepare_shipment(document_ids)
+    self.approve()
 
   def send(self, edrc: MagicMock, paperless: MagicMock | None = None):
     from connector.edoreczenia import edr_paperless
@@ -93,6 +113,42 @@ class EdrWysylkaBase(ApiTestCase):
 class EdrWysylkaTest(EdrWysylkaBase):
 
   # --- przebieg -------------------------------------------------------------
+
+  def test_start_form_and_shipment_card(self):
+    """Start z dashboardu: formularz startowy, kolumny listy i karta przesyłki."""
+    start_form = self.client.get('/v1/wf/process-models/edr-wysylka/start-form').json()
+    for field in ('odbiorca', 'ade_to', 'subject', 'text_body', 'paperless_document_ids'):
+      self.assertIn(field, start_form['json_schema']['properties'])
+
+    fields = self.client.get('/v1/wf/process-models/edr-wysylka/metadata-fields').json()
+    self.assertEqual([f['key'] for f in fields], ['subject', 'odbiorca', 'ade_to', 'message_id'])
+
+    response = self.client.post('/v1/wf/process-instances', json={
+      'process_model_key': 'edr-wysylka', 'title': 'Odpowiedź na wezwanie',
+      'data': {'odbiorca': 'Urząd', 'ade_to': ADE, 'subject': 'Odpowiedź na wezwanie',
+               'paperless_document_ids': [10]}})
+    self.assertEqual(response.status_code, 201, response.text)
+    instance = response.json()
+    self.assertEqual(instance['metadata'],
+                     {'subject': 'Odpowiedź na wezwanie', 'odbiorca': 'Urząd', 'ade_to': ADE})
+    self.assertEqual([t['name'] for t in self.my_tasks()], ['Przygotowanie przesyłki'])
+
+    record = self.client.get(f"/v1/wf/process-instances/{instance['id']}/record")
+    self.assertEqual(record.status_code, 200, record.text)
+    card = record.json()
+    self.assertTrue(card['has_form'], card)
+    self.assertEqual(card['record_step'], 'Potwierdzenie doręczenia')
+    self.assertEqual(card['json_schema'].get('readOnly'), True)
+
+  def test_approval_requires_mail_role(self):
+    """Przygotowanie: cała kancelaria; zatwierdzenie: tylko rola poczty."""
+    self.prepare_shipment()
+    self.assertEqual([t['name'] for t in self.my_tasks()], [], 'kancelaria nie widzi zatwierdzenia')
+    self.current_user = self.approver
+    try:
+      self.assertEqual([t['name'] for t in self.my_tasks()], ['Zatwierdzenie wysyłki'])
+    finally:
+      self.current_user = self.clerk
 
   def test_approved_shipment_is_queued_for_system_group_only(self):
     from connector.edoreczenia.edr_paperless import queued_send_tasks
@@ -159,7 +215,7 @@ class EdrWysylkaTest(EdrWysylkaBase):
     self.complete('Problem z wysyłką', {'chosen_path': 'Flow_Popraw'})
     self.complete('Przygotowanie przesyłki', {
       'ade_to': ADE, 'subject': 'Odpowiedź - poprawiona', 'paperless_document_ids': [12]})
-    self.complete('Zatwierdzenie wysyłki', {'chosen_path': '__default__'})
+    self.approve()
 
     edrc.send.side_effect = None
     edrc.send.return_value = {'MessageId': 'sent-3', 'Status': 'ok'}

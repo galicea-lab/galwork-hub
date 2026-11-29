@@ -1,0 +1,65 @@
+{
+    "description": "Teczka sprawy",
+    "display_name": "Teczka sprawy",
+    "exception_notification_addresses": [],
+    "fault_or_suspend_on_exception": "fault",
+    "metadata_extraction_paths": [
+        {
+            "key": "nr_teczki",
+            "path": "Nr teczki"
+        },
+        {
+            "key": "opis",
+            "path": "Krótki opis  sprawy"
+        },
+        {
+            "key": "dzial",
+            "path": "Dział"
+        },
+        {
+            "key": "kategoria",
+            "path": "Kategoria spraw"
+        },
+        {
+            "key": "jrwa",
+            "path": "Dane teczki.Symbol wg JRWA"
+        },
+        {
+            "key": "kategoria_archiwizacji",
+            "path": "Dane teczki.Kategoria archiwizacji"
+        },
+        {
+            "key": "data_zalozenia",
+            "path": "Dane teczki.Data założenia"
+        },
+        {
+            "key": "osoba",
+            "path": "Dane teczki.Osoba rejestrująca"
+        },
+        {
+            "key": "termin",
+            "path": "Termin realizacji"
+        },
+        {
+            "key": "rok",
+            "path": "Systemowe.Bieżący rok"
+        }
+    ],
+    "primary_file_name": "teczka-sprawy.bpmn",
+    "primary_process_id": "Process_Teczka_sprawy",
+    "galwork": {
+        "record_step": "Teczka Otwarta",
+        "edit_step": "Redagowanie Parametrów Teczki",
+        "visibility": "all",
+        "dictionary": {
+            "slug": "teczki-spraw",
+            "title": "Teczki spraw",
+            "label": "nr_teczki",
+            "active_step": "Teczka Otwarta",
+            "detail": [
+                "dzial",
+                "kategoria_archiwizacji"
+            ]
+        }
+    }
+}

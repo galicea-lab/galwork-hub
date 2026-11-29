@@ -7,7 +7,7 @@ Proces `pm-przeglad-tygodnia` (galwork-models/projekty/przeglad-tygodnia):
 podsumowanie -> przegląd PM (przypisanie rodzajów pracy, zatwierdź / odłóż) ->
 zapis triażu i zatwierdzenie tygodni -> wysyłka Timesheetów do ERPNext ->
 ewentualna korekta po odrzuceniu przez ERPNext. Ten moduł nie zna silnika
-procesów - obsługi kroków (`process_tasks.py`) tylko przekazują mu dane.
+procesów - obsługi kroków (wf/handlers/pm.py) tylko przekazują mu dane.
 
 Przegląd obejmuje wszystkie niezatwierdzone tygodnie projektu do wskazanego
 (zaległe także), bo odłożony przegląd nie może zostawić tygodnia bez

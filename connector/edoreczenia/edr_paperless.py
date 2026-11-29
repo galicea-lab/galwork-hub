@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import json
 import logging
+import os
 from dataclasses import dataclass
 
 from sqlalchemy import select
@@ -13,7 +14,7 @@ from sqlalchemy.orm import Session
 from connector.base import BaseConnector, ConnectorConfigError
 from connector.edoreczenia.edr_connector import EdrConnector, mime
 from connector.paperless.connector import PaperlessConnector
-from wf.decisions import DEFAULT_VALUE
+from wf.engine.decisions import DEFAULT_VALUE
 # 2026-11-08: HumanTask/ProcessModel* - kolejka wysyłki (send_queued).
 from wf.models import (
     Document,
@@ -42,6 +43,11 @@ _edr_config = BaseConnector.load_ini_section('edr')
 #: istnieć jako ProcessModel z opublikowaną wersją, inaczej `sync_inbox`
 #: zgłosi `wf.services.process_service.ProcessServiceError`.
 PROCESS_MODEL_KEY = _edr_config.get('process_model_key', 'edr-korespondencja')
+# 2026-11-28: obieg rejestracji pism przychodzących - odbiór e-Doręczeń
+# może od razu zakładać sprawę `pisma-przychodzace` (jedno źródło wpływu),
+# zamiast osobnego, wąskiego obiegu `edr-korespondencja`.
+PAPER_MODEL_KEY = 'pisma-przychodzace'
+DEFAULT_INBOX_SOURCE = 'e-Doręczenia'
 
 DOC_TYPE_IN = 'edr_in'
 DOC_TYPE_EVIDENCE = 'edr_evidence'
@@ -139,6 +145,42 @@ def _stage_document(db: Session, paperless: PaperlessConnector, *,
     return document
 
 
+def inbox_start_data(version, meta, message_id: str, labels: str = '',
+                     text_body: str = '') -> dict:
+    """Dane startowe sprawy odbioru - pola zależne od modelu odbioru.
+
+    Model `pisma-przychodzace` (rejestracja pism) dostaje pola formularza
+    pism, a `edr-korespondencja` (wąski obieg recenzji korespondencji) -
+    neutralne klucze `subject`/`ade_from`/`direction`, których używa
+    słuchacz odpowiedzi (`edr_reply`)."""
+    model_key = version.process_model.key if version is not None and version.process_model else None
+    ade_from = (meta.from_.eDeliveryAddress if meta and meta.from_ else '') or ''
+    ade_to = (meta.to[0].eDeliveryAddress if meta and meta.to else '') or ''
+    subject = (meta.subject if meta else '') or ''
+    if model_key == PAPER_MODEL_KEY:
+        contributor = meta.from_.contributor if meta and meta.from_ else None
+        name = ''
+        if contributor is not None:
+            full = ' '.join(part for part in (contributor.firstName, contributor.lastName) if part)
+            name = (contributor.companyName or full).strip()
+        return {
+            'Źródło': DEFAULT_INBOX_SOURCE,
+            'Data wpływu': str(meta.timestamp)[:10] if meta and meta.timestamp else '',
+            'Temat': subject,
+            'Treść': (text_body or '')[:4000],
+            'Nadawca': {'Nazwa nadawcy': name or ade_from, 'Adres e-doręczeń': ade_from},
+        }
+    return {
+        'direction': 'in',
+        'ade_from': ade_from,
+        'ade_to': ade_to,
+        'subject': subject,
+        'labels': labels,
+        'thread_id': (meta.threadId if meta else '') or '',
+        'timestamp': str(meta.timestamp) if meta and meta.timestamp else '',
+    }
+
+
 def sync_inbox(db: Session, paperless: PaperlessConnector, *, actor: CurrentUser,
                 test: bool = False) -> list[ProcessInstance]:
     """ Dla każdej nowej  wiadomości z `EdrConnector.inbox()`: deduplikacja przez
@@ -162,15 +204,7 @@ def sync_inbox(db: Session, paperless: PaperlessConnector, *, actor: CurrentUser
             db, version,
             title=(meta.subject if meta and meta.subject else f'Wiadomość EDR {message_id}'),
             business_key=message_id,
-            data={
-                'direction': 'in',
-                'ade_from': (meta.from_.eDeliveryAddress if meta and meta.from_ else '') or '',
-                'ade_to': (meta.to[0].eDeliveryAddress if meta and meta.to else '') or '',
-                'subject': (meta.subject if meta else '') or '',
-                'labels': labels,
-                'thread_id': (meta.threadId if meta else '') or '',
-                'timestamp': str(meta.timestamp) if meta and meta.timestamp else '',
-            },
+            data=inbox_start_data(version, meta, message_id, labels, msg.textBody or ''),
             actor=actor,
         )
         _stage_document(
@@ -283,6 +317,22 @@ def submit_staged_documents(db: Session, paperless: PaperlessConnector, *,
     return submitted
 
 
+def _existing_document_id(paperless: PaperlessConnector, task: dict,
+                          version: DocumentVersion) -> int | None:
+    """2026-11-27: id dokumentu Paperless, którego duplikatem jest wersja -
+    z wyniku zadania, a bez niego po sumie kontrolnej pliku ze stagingu."""
+    doc_id = paperless.duplicate_document_id(task)
+    if doc_id is not None:
+        return doc_id
+    if not (version.staging_path and os.path.exists(version.staging_path)):
+        return None
+    try:
+        return paperless.find_document_by_checksum(paperless.read_staged(version.staging_path))
+    except Exception as exc:  # Paperless niedostępny - plik zostaje w stagingu
+        log.warning('Wersja %s: wyszukanie duplikatu w Paperless: %s', version.id, exc)
+        return None
+
+
 def poll_submitted_documents(db: Session, paperless: PaperlessConnector, *,
                               actor: CurrentUser, limit: int = 50) -> int:
     """Krok 3 ingestu: odpytuje `/api/tasks/` dla `DocumentVersion` w
@@ -312,6 +362,8 @@ def poll_submitted_documents(db: Session, paperless: PaperlessConnector, *,
         elif paperless.is_duplicate_task(task):
             version.ingest_status = IngestStatus.DUPLICATE
             version.ingest_error = task.get('result')
+            # 2026-11-27: ta sama treść jest już w archiwum - wersja wskazuje na nią
+            version.paperless_version_id = _existing_document_id(paperless, task, version)
         else:
             version.ingest_status = IngestStatus.FAILED
             version.ingest_error = task.get('result')
@@ -320,7 +372,10 @@ def poll_submitted_documents(db: Session, paperless: PaperlessConnector, *,
                     db, instance, EventType.DOCUMENT_INGEST_FAILED, actor=actor,
                     payload={'document_id': str(document.id), 'error': version.ingest_error},
                 )
-        paperless.discard_staged(version.staging_path)
+        # 2026-11-27: plik lokalny usuwany dopiero, gdy treść jest w archiwum -
+        # inaczej (błąd konsumpcji, duplikat bez id) wersja zostałaby bez treści
+        if version.paperless_version_id is not None:
+            paperless.discard_staged(version.staging_path)
         db.add(version)
         db.add(document)
         handled += 1

@@ -1,6 +1,6 @@
 # tests/test_wf_seal_document.py
 # 2026-11-17:  pieczęć elektroniczna dokumentu sprawy jako krok systemowy
-# (wf/services/seal_service_tasks.py, handler `pieczec.dokument`). Usługę
+# (wf/handlers/pieczec.py, handler `pieczec.dokument`). Usługę
 # galwork-seal zastępuje FakeSealValkey z test_edu_sealing - endesive składa
 # prawdziwy PAdES, który weryfikujemy.
 from __future__ import annotations
@@ -66,7 +66,7 @@ class SealDocumentTest(_Base):
         self.valkey = FakeSealValkey(self.pki)
         for patcher in (
                 mock.patch.dict(os.environ, {'SEAL_ENABLED': 'true'}),
-                mock.patch('wf.services.seal_service_tasks._seal_connector',
+                mock.patch('wf.handlers.pieczec._seal_connector',
                            side_effect=lambda: FakeSealConnector(self.valkey))):
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -134,13 +134,43 @@ class SealDocumentTest(_Base):
         self.assertEqual(self.open_tasks(instance['id']), [])
         self.assertIn('Pieczęć wymaga PDF', instance['error_message'])
         self.assertEqual(self.valkey.requests, [])
+        # 2026-11-27: czeka na wersję PDF tego dokumentu - bez timera
+        self.assertIsNone(instance['next_wakeup_at'])
+        self.assertEqual(instance['input_request']['document'],
+                         {'role': None, 'document_id': document['id'], 'title': document['title'],
+                          'pdf': True})
+
+        # nowa wersja PDF od razu wykonuje krok - bez "Sprawdź teraz"
+        self.upload(instance['id'], content=self.pdf, name='zarzadzenie.pdf',
+                    document_id=document['id'])
+        self.assertEqual([t.name for t in self.open_tasks(instance['id'])],
+                         ['Repozytorium dokumentów'])
+        state = self.client.get(f"/v1/wf/process-instances/{instance['id']}").json()
+        self.assertIsNone(state['error_message'])
+        self.assertIsNone(state['input_request'])
+        self.assertEqual(len(self.valkey.requests), 1)
+
+    # 2026-11-27: treść utracona (brak pliku lokalnie i w archiwum) - krok czeka na
+    # ponowne wgranie pliku jako nowej wersji, zamiast ponawiać się co godzinę
+    def test_lost_file_waits_for_new_version(self):
+        self.publish('dokumenty', 'Process_Dokumenty', repo_bpmn())
+        instance = self.start('dokumenty')
+        stage = self.paperless.stage_bytes
+        with mock.patch.object(self.paperless, 'stage_bytes',
+                               side_effect=lambda content, name: stage(content, name) + '.utracony'):
+            document = self.upload(instance['id'], content=self.pdf, role='main').json()
+        state = self.client.get(f"/v1/wf/process-instances/{instance['id']}").json()
+        self.assertIn('jest niedostępny', state['input_request']['message'])
+        self.assertEqual(state['input_request']['document'],
+                         {'role': None, 'document_id': document['id'], 'title': document['title'],
+                          'pdf': True})
+        self.assertIsNone(state['next_wakeup_at'])
+        self.assertEqual(self.valkey.requests, [])
 
         self.upload(instance['id'], content=self.pdf, name='zarzadzenie.pdf',
                     document_id=document['id'])
-        woken = self.client.post(f"/v1/wf/process-instances/{instance['id']}/wake").json()
         self.assertEqual([t.name for t in self.open_tasks(instance['id'])],
                          ['Repozytorium dokumentów'])
-        self.assertIsNone(woken['error_message'])
         self.assertEqual(len(self.valkey.requests), 1)
 
     # pole formularza pozwala zrezygnować z pieczęci dla tej sprawy.

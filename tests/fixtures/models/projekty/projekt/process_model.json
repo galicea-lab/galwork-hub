@@ -1,0 +1,38 @@
+{
+    "description": "Projekt",
+    "display_name": "Projekt",
+    "exception_notification_addresses": [],
+    "fault_or_suspend_on_exception": "fault",
+    "metadata_extraction_paths": [
+        {
+            "key": "nazwa",
+            "path": "Nazwa projektu"
+        },
+        {
+            "key": "kierownik",
+            "path": "Definicja.Kierownik projektu"
+        },
+        {
+            "key": "termin",
+            "path": "Definicja.Termin"
+        },
+        {
+            "key": "budzet",
+            "path": "Definicja.Budżet"
+        },
+        {
+            "key": "psp",
+            "path": "PSP / nadrzedny projekt"
+        },
+        {
+            "key": "efekty_link",
+            "path": "Efekty.Link"
+        }
+    ],
+    "primary_file_name": "projekt.bpmn",
+    "primary_process_id": "Process_Projekt",
+    "galwork": {
+        "record_step": "W realizacji",
+        "edit_step": "W realizacji"
+    }
+}

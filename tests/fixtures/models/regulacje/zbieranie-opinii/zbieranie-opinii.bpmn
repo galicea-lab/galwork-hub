@@ -17,18 +17,18 @@
     </spiffworkflow:properties>
   </bpmn:extensionElements>
 </bpmn:startEvent>
-<bpmn:userTask id="Task_02" name="Końcowy (pozytywny)" ><spiffworkflow:property name="formJsonSchemaFilename" value="zbieranie-opinii-dokop-schema.json" /><spiffworkflow:property name="formUiSchemaFilename" value="zbieranie-opinii-dokop-uischema.json" /></bpmn:userTask>
-<bpmn:sequenceFlow id="Flow_1" name="Przekaż opinię" sourceRef="StartEvent_main" targetRef="Task_02" />
+<bpmn:userTask id="Task_02" name="Końcowy (pozytywny)" ><bpmn:extensionElements><spiffworkflow:properties><spiffworkflow:property name="formJsonSchemaFilename" value="zbieranie-opinii-dokop-schema.json" /><spiffworkflow:property name="formUiSchemaFilename" value="zbieranie-opinii-dokop-uischema.json" /></spiffworkflow:properties></bpmn:extensionElements></bpmn:userTask>
+<bpmn:sequenceFlow id="Flow_Przekaz_opinie" name="Przekaż opinię" sourceRef="StartEvent_main" targetRef="Task_02" />
 <bpmn:endEvent id="EndEvent_1" name="Koniec" />
-<bpmn:sequenceFlow id="Flow_3" sourceRef="Task_02" targetRef="EndEvent_1" />
+<bpmn:sequenceFlow id="Flow_Koniec" sourceRef="Task_02" targetRef="EndEvent_1" />
 </bpmn:process>
 <bpmndi:BPMNDiagram id="Diagram_Process_Zbieranie_opinii">
 <bpmndi:BPMNPlane id="Plane_Process_Zbieranie_opinii" bpmnElement="Process_Zbieranie_opinii">
 <bpmndi:BPMNShape id="Shape_StartEvent_main" bpmnElement="StartEvent_main"><dc:Bounds x="60" y="82" width="36" height="36" /></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="Shape_Task_02" bpmnElement="Task_02"><dc:Bounds x="500" y="60" width="100" height="80" /></bpmndi:BPMNShape>
 <bpmndi:BPMNShape id="Shape_EndEvent_1" bpmnElement="EndEvent_1"><dc:Bounds x="720" y="82" width="36" height="36" /></bpmndi:BPMNShape>
-<bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1"><di:waypoint x="96" y="100" /><di:waypoint x="500" y="100" /></bpmndi:BPMNEdge>
-<bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3"><di:waypoint x="600" y="100" /><di:waypoint x="720" y="100" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Edge_Flow_Przekaz_opinie" bpmnElement="Flow_Przekaz_opinie"><di:waypoint x="96" y="100" /><di:waypoint x="500" y="100" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Edge_Flow_Koniec" bpmnElement="Flow_Koniec"><di:waypoint x="600" y="100" /><di:waypoint x="720" y="100" /></bpmndi:BPMNEdge>
 </bpmndi:BPMNPlane>
 </bpmndi:BPMNDiagram>
 </bpmn:definitions>

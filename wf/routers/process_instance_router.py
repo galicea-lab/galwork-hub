@@ -4,7 +4,7 @@
 Router API dla instancji procesów (ProcessInstance).
 
 2026-10-05:
-  * start instancji uruchamia prawdziwy silnik BPMN (wf/engine.py +
+  * start instancji uruchamia prawdziwy silnik BPMN (wf/engine/runtime.py +
     wf/services/process_service.py): powstaje ProcessInstance,
     ProcessInstanceState (stan silnika) i zadania w `human_task`;
   * zamiast `acting_user_id: UUID` w parametrze zapytania działa zależność
@@ -29,6 +29,7 @@ from wf.schemas.wf_schemas import (
     CurrentUser,
     Page,
     ProcessInstanceAction,
+    ProcessInstanceInput,
     ProcessInstanceCounts,
     ProcessInstanceCreate,
     ProcessInstanceRead,
@@ -252,6 +253,25 @@ def wake_process_instance(instance_id: UUID,
         raise HTTPException(status_code=409, detail=str(exc))
     return _get_instance_or_404(db, instance_id, current_user)
 # -END
+
+
+@router.post("/{instance_id}/input", response_model=ProcessInstanceRead)
+def supply_process_instance_input(instance_id: UUID, payload: ProcessInstanceInput,
+                                  db: Session = Depends(get_db),
+                                  current_user: CurrentUser = Depends(get_current_wf_user)):
+    """2026-11-27: dane dla kroku systemowego, który czeka na użytkownika
+    (`input_request`, np. brak daty „Obowiązuje od”) - tylko pola, o które
+    krok prosi; krok wykonuje się od razu."""
+    instance = _get_instance_or_404(db, instance_id, current_user, write=True)
+    if payload.expected_lock_version is not None:
+        _check_lock_version(instance, payload.expected_lock_version)
+    try:
+        get_service().supply_input(db, instance, payload.data, current_user)
+    except InvalidTaskDataError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except ProcessServiceError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    return _get_instance_or_404(db, instance_id, current_user)
 
 
 @router.post("/{instance_id}/cancel", response_model=ProcessInstanceRead)

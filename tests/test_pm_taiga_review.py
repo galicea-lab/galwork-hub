@@ -68,8 +68,8 @@ class ReviewProcessTest(ApiTestCase):
       version.status = ProcessModelVersionStatus.PUBLISHED
     self.db.commit()
     self.taiga, self.erp = FakeTaiga(), ReviewErp()
-    for target, value in (("pm.integrations.taiga.process_tasks._taiga", self.taiga),
-                          ("pm.integrations.taiga.process_tasks._erp", self.erp)):
+    for target, value in (("wf.handlers.pm._taiga", self.taiga),
+                          ("wf.handlers.pm._erp", self.erp)):
       patcher = mock.patch(target, return_value=value)
       patcher.start()
       self.addCleanup(patcher.stop)

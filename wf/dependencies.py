@@ -5,7 +5,7 @@
 # `get_current_wf_user` zwraca CurrentUser: lokalne `users.id` (FK w tabelach
 # workflow), `sub` z tokenu (models/user.py: keycloak_sub) oraz role/grupy
 # z claimow Keycloak - to one decyduja o dostepie do zadan (patrz
-# wf/engine.py: TaskAssignment.allows i wf/services/process_service.authorize).
+# wf/engine/runtime.py: TaskAssignment.allows i wf/services/process_service.authorize).
 
 from __future__ import annotations
 

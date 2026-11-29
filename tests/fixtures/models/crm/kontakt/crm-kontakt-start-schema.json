@@ -1,0 +1,70 @@
+{
+  "title": "Kontakt CRM - start",
+  "type": "object",
+  "properties": {
+    "Kontakt": {
+      "type": "object",
+      "title": "Kontakt",
+      "properties": {
+        "Osoba": {
+          "type": "string",
+          "title": "Imię i nazwisko"
+        },
+        "Firma": {
+          "type": "string",
+          "title": "Firma"
+        },
+        "Email": {
+          "type": "string",
+          "title": "E-mail"
+        }
+      }
+    },
+    "Źródło i potrzeba": {
+      "type": "object",
+      "title": "Źródło i potrzeba",
+      "properties": {
+        "Źródło": {
+          "type": "string",
+          "title": "Źródło kontaktu",
+          "oneOf": [
+            {
+              "const": "polecenie",
+              "title": "Polecenie"
+            },
+            {
+              "const": "strona www",
+              "title": "Strona www"
+            },
+            {
+              "const": "targi",
+              "title": "Targi / konferencja"
+            },
+            {
+              "const": "kampania",
+              "title": "Kampania"
+            },
+            {
+              "const": "inne",
+              "title": "Inne"
+            }
+          ]
+        },
+        "Opis potrzeby": {
+          "type": "string",
+          "title": "Opis potrzeby"
+        }
+      }
+    },
+    "Opieka": {
+      "type": "object",
+      "title": "Opieka",
+      "properties": {
+        "Opiekun": {
+          "type": "string",
+          "title": "Opiekun kontaktu"
+        }
+      }
+    }
+  }
+}

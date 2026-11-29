@@ -201,6 +201,9 @@ class EventType(StrEnum):
     # 2026-11-13: kroki systemowe (serviceTask z `handler`)
     SERVICE_TASK_COMPLETED = "service_task_completed"
     SERVICE_TASK_FAILED = "service_task_failed"
+    # 2026-11-27: krok czeka na dane od użytkownika / dane uzupełnione
+    SERVICE_TASK_INPUT_REQUIRED = "service_task_input_required"
+    SERVICE_TASK_INPUT_SUPPLIED = "service_task_input_supplied"
 
 
 # =====================================================================
@@ -229,6 +232,13 @@ class CurrentUser(BaseModel):
     @property
     def acting_user_ids(self) -> frozenset[int]:
         return self.substituting_for | {self.id}
+
+    @property
+    def principals(self) -> frozenset[str]:
+        """2026-11-28: wartości porównywane z przypisaniem zadania
+        (`HumanTaskCandidate.principal_value`): login, `user:<id>` (wybór osoby
+        w formularzu, GET /v1/wf/users), grupy i role Keycloak."""
+        return frozenset(v for v in {self.username, f'user:{self.id}', *self.groups, *self.roles} if v)
 
 
 # kontrakt uprawnień zwracany przez GET /v1/wf/me/permissions.
@@ -425,6 +435,38 @@ class ProcessRolloutRead(ReadModel):
     closed_at: datetime | None
     close_reason: str | None
 
+class ProcessInstanceInputField(BaseModel):
+    """2026-11-27: pole do uzupełnienia - schemat i uiSchema z formularza modelu."""
+    key: str
+    title: str
+    json_schema: JsonDict = Field(default_factory=dict)
+    ui_schema: JsonDict = Field(default_factory=dict)
+
+
+class ProcessInstanceInputDocument(BaseModel):
+    """2026-11-27: krok czeka na plik - nowy dokument (`role`) albo nowa
+    wersja dokumentu `document_id`; `pdf` - wymagany PDF."""
+    role: str | None = None
+    document_id: UUID | None = None
+    title: str | None = None
+    pdf: bool = False
+
+
+class ProcessInstanceInputRequest(BaseModel):
+    """2026-11-27: krok systemowy czeka na dane od użytkownika."""
+    element: str
+    step: str
+    message: str
+    fields: list[ProcessInstanceInputField] = Field(default_factory=list)
+    document: ProcessInstanceInputDocument | None = None
+
+
+class ProcessInstanceInput(InputModel):
+    """2026-11-27: dane dla kroku czekającego na użytkownika (input_request)."""
+    data: JsonDict
+    expected_lock_version: int | None = Field(default=None, ge=0)
+
+
 class ProcessInstanceRead(ReadModel):
     id: UUID
     process_model_version_id: UUID
@@ -447,6 +489,8 @@ class ProcessInstanceRead(ReadModel):
     parent_task_id: UUID | None = None
     # 2026-11-13: krok systemowy czeka na wynik - kolejne sprawdzenie
     next_wakeup_at: datetime | None = None
+    # 2026-11-27: krok systemowy czeka na dane od użytkownika
+    input_request: ProcessInstanceInputRequest | None = None
     # 2026-11-17:  tryb użycia obiegu w chwili startu (test/auxiliary/production)
     usage_mode: str | None = None
     rollout: ProcessRolloutRead | None = None

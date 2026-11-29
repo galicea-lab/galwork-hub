@@ -1,0 +1,418 @@
+{
+  "title": "Szansa sprzedaży",
+  "type": "object",
+  "properties": {
+    "Szansa": {
+      "type": "object",
+      "title": "Szansa",
+      "properties": {
+        "Kontrahent": {
+          "type": "string",
+          "title": "Kontrahent",
+          "x-required-in-steps": [
+            "Nowa szansa"
+          ],
+          "x-permissions": {
+            "Nowa szansa": "editable",
+            "Praca z szansą": "readonly",
+            "Negocjacje": "readonly",
+            "Szansa wygrana": "readonly",
+            "Szansa przegrana": "readonly",
+            "Szansa wstrzymana": "readonly",
+            "Archiwum szans": "readonly"
+          }
+        },
+        "Osoba kontaktowa": {
+          "type": "string",
+          "title": "Osoba kontaktowa",
+          "x-permissions": {
+            "Nowa szansa": "editable",
+            "Praca z szansą": "readonly",
+            "Negocjacje": "readonly",
+            "Szansa wygrana": "none",
+            "Szansa przegrana": "none",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        },
+        "Opis": {
+          "type": "string",
+          "title": "Opis szansy",
+          "x-permissions": {
+            "Nowa szansa": "editable",
+            "Praca z szansą": "editable",
+            "Negocjacje": "editable",
+            "Szansa wygrana": "readonly",
+            "Szansa przegrana": "readonly",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        },
+        "Źródło": {
+          "type": "string",
+          "title": "Źródło szansy",
+          "oneOf": [
+            {
+              "const": "kontakt",
+              "title": "Kontakt CRM"
+            },
+            {
+              "const": "oferta",
+              "title": "Oferta"
+            },
+            {
+              "const": "polecenie",
+              "title": "Polecenie"
+            },
+            {
+              "const": "inne",
+              "title": "Inne"
+            }
+          ],
+          "x-permissions": {
+            "Nowa szansa": "editable",
+            "Praca z szansą": "none",
+            "Negocjacje": "none",
+            "Szansa wygrana": "none",
+            "Szansa przegrana": "none",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowa szansa": "editable",
+        "Praca z szansą": "editable",
+        "Negocjacje": "editable",
+        "Szansa wygrana": "editable",
+        "Szansa przegrana": "editable",
+        "Szansa wstrzymana": "editable",
+        "Archiwum szans": "editable"
+      }
+    },
+    "Wartość i etap": {
+      "type": "object",
+      "title": "Wartość i etap",
+      "properties": {
+        "Wartość szacunkowa": {
+          "type": "number",
+          "title": "Wartość szacunkowa (PLN)",
+          "x-required-in-steps": [
+            "Nowa szansa"
+          ],
+          "x-permissions": {
+            "Nowa szansa": "editable",
+            "Praca z szansą": "editable",
+            "Negocjacje": "readonly",
+            "Szansa wygrana": "readonly",
+            "Szansa przegrana": "none",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        },
+        "Prawdopodobieństwo": {
+          "type": "string",
+          "title": "Prawdopodobieństwo",
+          "oneOf": [
+            {
+              "const": "10",
+              "title": "10%"
+            },
+            {
+              "const": "30",
+              "title": "30%"
+            },
+            {
+              "const": "50",
+              "title": "50%"
+            },
+            {
+              "const": "70",
+              "title": "70%"
+            },
+            {
+              "const": "90",
+              "title": "90%"
+            }
+          ],
+          "x-permissions": {
+            "Nowa szansa": "editable",
+            "Praca z szansą": "editable",
+            "Negocjacje": "editable",
+            "Szansa wygrana": "none",
+            "Szansa przegrana": "none",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        },
+        "Etap": {
+          "type": "string",
+          "title": "Etap sprzedaży",
+          "oneOf": [
+            {
+              "const": "kwalifikacja",
+              "title": "Kwalifikacja"
+            },
+            {
+              "const": "oferta",
+              "title": "Oferta"
+            },
+            {
+              "const": "negocjacje",
+              "title": "Negocjacje"
+            }
+          ],
+          "x-permissions": {
+            "Nowa szansa": "editable",
+            "Praca z szansą": "editable",
+            "Negocjacje": "readonly",
+            "Szansa wygrana": "none",
+            "Szansa przegrana": "none",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        },
+        "Planowana data zamknięcia": {
+          "type": "string",
+          "title": "Planowana data zamknięcia",
+          "format": "date",
+          "x-permissions": {
+            "Nowa szansa": "editable",
+            "Praca z szansą": "editable",
+            "Negocjacje": "none",
+            "Szansa wygrana": "none",
+            "Szansa przegrana": "none",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowa szansa": "editable",
+        "Praca z szansą": "editable",
+        "Negocjacje": "editable",
+        "Szansa wygrana": "editable",
+        "Szansa przegrana": "editable",
+        "Szansa wstrzymana": "editable",
+        "Archiwum szans": "editable"
+      }
+    },
+    "Opieka": {
+      "type": "object",
+      "title": "Opieka",
+      "properties": {
+        "Opiekun": {
+          "type": "string",
+          "title": "Opiekun szansy",
+          "x-required-in-steps": [
+            "Nowa szansa"
+          ],
+          "x-permissions": {
+            "Nowa szansa": "editable",
+            "Praca z szansą": "editable",
+            "Negocjacje": "readonly",
+            "Szansa wygrana": "readonly",
+            "Szansa przegrana": "readonly",
+            "Szansa wstrzymana": "readonly",
+            "Archiwum szans": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowa szansa": "editable",
+        "Praca z szansą": "editable",
+        "Negocjacje": "editable",
+        "Szansa wygrana": "editable",
+        "Szansa przegrana": "editable",
+        "Szansa wstrzymana": "editable",
+        "Archiwum szans": "editable"
+      }
+    },
+    "Praca": {
+      "type": "object",
+      "title": "Praca",
+      "properties": {
+        "Notatka": {
+          "type": "string",
+          "title": "Notatka z pracy z szansą",
+          "x-permissions": {
+            "Nowa szansa": "none",
+            "Praca z szansą": "editable",
+            "Negocjacje": "editable",
+            "Szansa wygrana": "none",
+            "Szansa przegrana": "none",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        },
+        "Oferta": {
+          "type": "string",
+          "title": "Oferta (link)",
+          "x-permissions": {
+            "Nowa szansa": "editable",
+            "Praca z szansą": "editable",
+            "Negocjacje": "none",
+            "Szansa wygrana": "none",
+            "Szansa przegrana": "none",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowa szansa": "editable",
+        "Praca z szansą": "editable",
+        "Negocjacje": "editable",
+        "Szansa wygrana": "editable",
+        "Szansa przegrana": "editable",
+        "Szansa wstrzymana": "editable",
+        "Archiwum szans": "editable"
+      }
+    },
+    "Wynik": {
+      "type": "object",
+      "title": "Wynik",
+      "properties": {
+        "Wartość rzeczywista": {
+          "type": "number",
+          "title": "Wartość rzeczywista (PLN)",
+          "x-permissions": {
+            "Nowa szansa": "none",
+            "Praca z szansą": "none",
+            "Negocjacje": "none",
+            "Szansa wygrana": "editable",
+            "Szansa przegrana": "none",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        },
+        "Data zamknięcia": {
+          "type": "string",
+          "title": "Data zamknięcia",
+          "format": "date",
+          "x-permissions": {
+            "Nowa szansa": "none",
+            "Praca z szansą": "none",
+            "Negocjacje": "none",
+            "Szansa wygrana": "editable",
+            "Szansa przegrana": "editable",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        },
+        "Umowa": {
+          "type": "string",
+          "title": "Umowa (link)",
+          "x-permissions": {
+            "Nowa szansa": "none",
+            "Praca z szansą": "none",
+            "Negocjacje": "none",
+            "Szansa wygrana": "editable",
+            "Szansa przegrana": "none",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        },
+        "Przyczyna przegranej": {
+          "type": "string",
+          "title": "Przyczyna przegranej",
+          "oneOf": [
+            {
+              "const": "cena",
+              "title": "Cena"
+            },
+            {
+              "const": "termin",
+              "title": "Termin"
+            },
+            {
+              "const": "konkurencja",
+              "title": "Konkurencja"
+            },
+            {
+              "const": "brak decyzji",
+              "title": "Brak decyzji klienta"
+            },
+            {
+              "const": "inne",
+              "title": "Inne"
+            }
+          ],
+          "x-permissions": {
+            "Nowa szansa": "none",
+            "Praca z szansą": "none",
+            "Negocjacje": "none",
+            "Szansa wygrana": "none",
+            "Szansa przegrana": "editable",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        },
+        "Uwagi": {
+          "type": "string",
+          "title": "Uwagi do wyniku",
+          "x-permissions": {
+            "Nowa szansa": "none",
+            "Praca z szansą": "none",
+            "Negocjacje": "none",
+            "Szansa wygrana": "none",
+            "Szansa przegrana": "editable",
+            "Szansa wstrzymana": "none",
+            "Archiwum szans": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowa szansa": "editable",
+        "Praca z szansą": "editable",
+        "Negocjacje": "editable",
+        "Szansa wygrana": "editable",
+        "Szansa przegrana": "editable",
+        "Szansa wstrzymana": "editable",
+        "Archiwum szans": "editable"
+      }
+    },
+    "Wstrzymanie": {
+      "type": "object",
+      "title": "Wstrzymanie",
+      "properties": {
+        "Powód wstrzymania": {
+          "type": "string",
+          "title": "Powód wstrzymania",
+          "x-permissions": {
+            "Nowa szansa": "none",
+            "Praca z szansą": "none",
+            "Negocjacje": "none",
+            "Szansa wygrana": "none",
+            "Szansa przegrana": "none",
+            "Szansa wstrzymana": "editable",
+            "Archiwum szans": "readonly"
+          }
+        },
+        "Data wznowienia": {
+          "type": "string",
+          "title": "Planowana data wznowienia",
+          "format": "date",
+          "x-permissions": {
+            "Nowa szansa": "none",
+            "Praca z szansą": "none",
+            "Negocjacje": "none",
+            "Szansa wygrana": "none",
+            "Szansa przegrana": "none",
+            "Szansa wstrzymana": "editable",
+            "Archiwum szans": "readonly"
+          }
+        }
+      },
+      "x-permissions": {
+        "Nowa szansa": "editable",
+        "Praca z szansą": "editable",
+        "Negocjacje": "editable",
+        "Szansa wygrana": "editable",
+        "Szansa przegrana": "editable",
+        "Szansa wstrzymana": "editable",
+        "Archiwum szans": "editable"
+      }
+    }
+  }
+}

@@ -7,7 +7,7 @@ podjęcie (claim) i wykonanie (complete) zadania.
 2026-10-05:
   * tożsamość pochodzi z tokenu Keycloak (`get_current_wf_user`), a nie
     z parametru `acting_user_id` w zapytaniu;
-  * `complete` wykonuje zadanie w SpiffWorkflow (wf/engine.py), zapisuje stan
+  * `complete` wykonuje zadanie w SpiffWorkflow (wf/engine/runtime.py), zapisuje stan
     instancji, synchronizuje kolejne zadania i wpisuje zdarzenie w dzienniku
     (`wf/services/process_service.py`);
   * widoczność zadań uwzględnia kandydatów z BPMN (HumanTaskCandidate),
@@ -102,11 +102,11 @@ def _task_documents(db: Session, task: HumanTask) -> list[DocumentRead]:
 
 # 2026-11-25: zapytanie skrzynki zadań wspólne dla listy i podsumowania
 def _my_tasks_stmt(current_user: CurrentUser, *, only_claimed: bool = False, overdue: bool = False,
-                   process_model_keys: list[str] | None = None):
+                   process_model_keys: list[str] | None = None,
+                   process_instance_id: UUID | None = None):
     acting_ids = current_user.acting_user_ids
-    principals = (tuple({current_user.username}
-                        | set(current_user.groups)
-                        | set(current_user.roles)) or ('',))
+    # 2026-11-28: ten sam zestaw co uprawnienia (CurrentUser.principals)
+    principals = tuple(current_user.principals) or ('',)
 
     stmt = select(HumanTask)
     # 2026-10-05: widoczność liczona w SQL (a nie po pobraniu listy), żeby
@@ -131,6 +131,9 @@ def _my_tasks_stmt(current_user: CurrentUser, *, only_claimed: bool = False, ove
     if process_model_keys:
         stmt = stmt.where(HumanTask.process_instance.has(ProcessInstance.version.has(
             ProcessModelVersion.process_model.has(ProcessModel.key.in_(process_model_keys)))))
+    # 2026-11-28: „moje zadania w tej sprawie” - karta obiektu rejestru
+    if process_instance_id is not None:
+        stmt = stmt.where(HumanTask.process_instance_id == process_instance_id)
     return stmt
 
 
@@ -150,14 +153,21 @@ def list_my_tasks(
     overdue: bool = False,
     # 2026-11-25: zawężenie do obiegów (parametr można powtórzyć)
     process_model_key: list[str] | None = Query(default=None),
+    # 2026-11-28: zawężenie do jednej sprawy - karta obiektu rejestru
+    process_instance_id: UUID | None = Query(default=None),
     db: Session = Depends(get_db),
     current_user: CurrentUser = Depends(get_current_wf_user),
 ):
     """Skrzynka zadań: podjęte przez użytkownika (lub osobę, którą zastępuje)
-    oraz otwarte, do których ma prawo (kandydaci/grupy/role z BPMN)."""
+    oraz otwarte, do których ma prawo (kandydaci/grupy/role z BPMN).
+
+    `process_instance_id` zawęża wynik do jednej sprawy - karta obiektu
+    rejestru pokazuje tak „Twoje zadanie w tej sprawie” bez wchodzenia
+    do skrzynki `/tasks`."""
     acting_ids = current_user.acting_user_ids
     stmt = _my_tasks_stmt(current_user, only_claimed=only_claimed, overdue=overdue,
-                          process_model_keys=process_model_key)
+                          process_model_keys=process_model_key,
+                          process_instance_id=process_instance_id)
     # 2026-11-25: liczba wierszy w SQL zamiast pobierania wszystkich zadań
     total = _count(db, stmt)
     stmt = (stmt.options(*_WITH_CONTEXT)

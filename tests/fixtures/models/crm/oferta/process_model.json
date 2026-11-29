@@ -1,0 +1,46 @@
+{
+    "description": "Oferta handlowa: przygotowanie, akceptacja kierownika, wysyłka przez e-Doręczenia i wynik (przyjęta / odrzucona).",
+    "display_name": "Oferta",
+    "exception_notification_addresses": [],
+    "fault_or_suspend_on_exception": "fault",
+    "metadata_extraction_paths": [
+        {
+            "key": "kontrahent",
+            "path": "Oferta.Kontrahent"
+        },
+        {
+            "key": "przedmiot",
+            "path": "Oferta.Przedmiot oferty"
+        },
+        {
+            "key": "wartosc_netto",
+            "path": "Oferta.Wartość netto"
+        },
+        {
+            "key": "wartosc_brutto",
+            "path": "Oferta.Wartość brutto"
+        },
+        {
+            "key": "termin_waznosci",
+            "path": "Oferta.Termin ważności"
+        },
+        {
+            "key": "opiekun",
+            "path": "Wysyłka.Opiekun"
+        },
+        {
+            "key": "przyjeta",
+            "path": "Wynik.Data przyjęcia"
+        }
+    ],
+    "primary_file_name": "crm-oferta.bpmn",
+    "primary_process_id": "Process_Crm_Oferta",
+    "key": "crm-oferta",
+    "galwork": {
+        "start_groups": [
+            "crm"
+        ],
+        "record_step": "Archiwum ofert",
+        "edit_step": "Nowa oferta"
+    }
+}

@@ -1,0 +1,61 @@
+{
+  "title": "Aktywność CRM - start",
+  "type": "object",
+  "properties": {
+    "Aktywność": {
+      "type": "object",
+      "title": "Aktywność",
+      "properties": {
+        "Data": {
+          "type": "string",
+          "title": "Data aktywności",
+          "format": "date"
+        },
+        "Typ": {
+          "type": "string",
+          "title": "Typ aktywności",
+          "oneOf": [
+            {
+              "const": "telefon",
+              "title": "Telefon"
+            },
+            {
+              "const": "spotkanie",
+              "title": "Spotkanie"
+            },
+            {
+              "const": "e-mail",
+              "title": "E-mail"
+            },
+            {
+              "const": "oferta",
+              "title": "Oferta"
+            },
+            {
+              "const": "inne",
+              "title": "Inne"
+            }
+          ]
+        },
+        "Kontrahent": {
+          "type": "string",
+          "title": "Kontrahent"
+        },
+        "Opis": {
+          "type": "string",
+          "title": "Opis aktywności"
+        }
+      }
+    },
+    "Opieka": {
+      "type": "object",
+      "title": "Opieka",
+      "properties": {
+        "Opiekun": {
+          "type": "string",
+          "title": "Opiekun"
+        }
+      }
+    }
+  }
+}

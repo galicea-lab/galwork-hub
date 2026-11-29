@@ -62,16 +62,16 @@ status Signius sprawdzany co retryMinutes (scripts/wf_wake.py).</bpmn:documentat
     </bpmn:userTask>
     <bpmn:exclusiveGateway id="GW_Ponow" name="Ponowić podpis?" default="Flow_Zakoncz" />
     <bpmn:endEvent id="End_Odrzucony" name="Podpis odrzucony" />
-    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Service_Dokument" />
-    <bpmn:sequenceFlow id="Flow_1b" sourceRef="Service_Dokument" targetRef="Task_Przygotowanie" />
-    <bpmn:sequenceFlow id="Flow_2" name="Wyślij do podpisu" sourceRef="Task_Przygotowanie" targetRef="Service_Wyslij" />
-    <bpmn:sequenceFlow id="Flow_3" sourceRef="Service_Wyslij" targetRef="Service_Czekaj" />
-    <bpmn:sequenceFlow id="Flow_4" sourceRef="Service_Czekaj" targetRef="GW_Wynik" />
+    <bpmn:sequenceFlow id="Flow_Wybor_dokumentu" sourceRef="StartEvent_1" targetRef="Service_Dokument" />
+    <bpmn:sequenceFlow id="Flow_Przygotowanie_do_podpisu" sourceRef="Service_Dokument" targetRef="Task_Przygotowanie" />
+    <bpmn:sequenceFlow id="Flow_Wyslij_do_podpisu" name="Wyślij do podpisu" sourceRef="Task_Przygotowanie" targetRef="Service_Wyslij" />
+    <bpmn:sequenceFlow id="Flow_Oczekiwanie_na_podpis" sourceRef="Service_Wyslij" targetRef="Service_Czekaj" />
+    <bpmn:sequenceFlow id="Flow_Wynik_podpisu" sourceRef="Service_Czekaj" targetRef="GW_Wynik" />
     <bpmn:sequenceFlow id="Flow_Podpisany" name="Podpisany" sourceRef="GW_Wynik" targetRef="End_Podpisany" />
     <bpmn:sequenceFlow id="Flow_Odrzucony" name="Odrzucony" sourceRef="GW_Wynik" targetRef="Task_Odrzucony">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">wynik_podpisu == 'odrzucony'</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_Odrzucony" targetRef="GW_Ponow" />
+    <bpmn:sequenceFlow id="Flow_Ponowic_podpis" sourceRef="Task_Odrzucony" targetRef="GW_Ponow" />
     <bpmn:sequenceFlow id="Flow_Zakoncz" name="Zakończ" sourceRef="GW_Ponow" targetRef="End_Odrzucony" />
     <bpmn:sequenceFlow id="Flow_Ponow" name="Ponów" sourceRef="GW_Ponow" targetRef="Task_Przygotowanie">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_Ponow'</bpmn:conditionExpression>
@@ -109,23 +109,23 @@ status Signius sprawdzany co retryMinutes (scripts/wf_wake.py).</bpmn:documentat
       <bpmndi:BPMNShape id="Shape_End_Odrzucony" bpmnElement="End_Odrzucony">
         <dc:Bounds x="870" y="437" width="36" height="36" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+      <bpmndi:BPMNEdge id="Edge_Flow_Wybor_dokumentu" bpmnElement="Flow_Wybor_dokumentu">
         <di:waypoint x="96" y="200" />
         <di:waypoint x="130" y="200" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_1b" bpmnElement="Flow_1b">
+      <bpmndi:BPMNEdge id="Edge_Flow_Przygotowanie_do_podpisu" bpmnElement="Flow_Przygotowanie_do_podpisu">
         <di:waypoint x="240" y="200" />
         <di:waypoint x="280" y="200" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+      <bpmndi:BPMNEdge id="Edge_Flow_Wyslij_do_podpisu" bpmnElement="Flow_Wyslij_do_podpisu">
         <di:waypoint x="400" y="200" />
         <di:waypoint x="440" y="200" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+      <bpmndi:BPMNEdge id="Edge_Flow_Oczekiwanie_na_podpis" bpmnElement="Flow_Oczekiwanie_na_podpis">
         <di:waypoint x="560" y="200" />
         <di:waypoint x="600" y="200" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+      <bpmndi:BPMNEdge id="Edge_Flow_Wynik_podpisu" bpmnElement="Flow_Wynik_podpisu">
         <di:waypoint x="720" y="200" />
         <di:waypoint x="760" y="200" />
       </bpmndi:BPMNEdge>
@@ -137,7 +137,7 @@ status Signius sprawdzany co retryMinutes (scripts/wf_wake.py).</bpmn:documentat
         <di:waypoint x="785" y="225" />
         <di:waypoint x="785" y="300" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+      <bpmndi:BPMNEdge id="Edge_Flow_Ponowic_podpis" bpmnElement="Flow_Ponowic_podpis">
         <di:waypoint x="785" y="380" />
         <di:waypoint x="785" y="430" />
       </bpmndi:BPMNEdge>

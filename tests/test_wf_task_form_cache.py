@@ -120,8 +120,8 @@ class TaskFormCacheTest(ApiTestCase):
         self._create_model()
         _instance_id, task_id = self._start_instance_and_get_task_id()
 
-        with patch('wf.services.process_service.cache_get_json', self.fake_redis.get), \
-             patch('wf.services.process_service.cache_set_json', self.fake_redis.set):
+        with patch('wf.services.process.forms.cache_get_json', self.fake_redis.get), \
+             patch('wf.services.process.forms.cache_set_json', self.fake_redis.set):
             response = self.client.get(f'/v1/wf/tasks/{task_id}/form')
 
         self.assertEqual(response.status_code, 200, response.text)
@@ -148,8 +148,8 @@ class TaskFormCacheTest(ApiTestCase):
         instance_id, task_id = self._start_instance_and_get_task_id()
         lock_version = self.client.get(f'/v1/wf/process-instances/{instance_id}').json()['lock_version']
 
-        with patch('wf.services.process_service.cache_get_json', self.fake_redis.get), \
-             patch('wf.services.process_service.cache_set_json', self.fake_redis.set):
+        with patch('wf.services.process.forms.cache_get_json', self.fake_redis.get), \
+             patch('wf.services.process.forms.cache_set_json', self.fake_redis.set):
             # Wykonaj krok "Recenzja" -> zadanie "Podpis" staje się aktywne.
             complete = self.client.post(f'/v1/wf/tasks/{task_id}/complete', json={
                 'data': {'widoczne_zawsze': 'x', 'tylko_recenzja': 'y'},
@@ -177,9 +177,9 @@ class TaskFormCacheTest(ApiTestCase):
         _instance_id, task_id = self._start_instance_and_get_task_id()
 
         import wf.services.form_permissions as form_permissions_module
-        with patch('wf.services.process_service.cache_get_json', self.fake_redis.get), \
-             patch('wf.services.process_service.cache_set_json', self.fake_redis.set), \
-             patch('wf.services.process_service.filter_form_for_step',
+        with patch('wf.services.process.forms.cache_get_json', self.fake_redis.get), \
+             patch('wf.services.process.forms.cache_set_json', self.fake_redis.set), \
+             patch('wf.services.process.forms.filter_form_for_step',
                    wraps=form_permissions_module.filter_form_for_step) as filter_spy:
             first = self.client.get(f'/v1/wf/tasks/{task_id}/form')
             second = self.client.get(f'/v1/wf/tasks/{task_id}/form')
@@ -198,8 +198,8 @@ class TaskFormCacheTest(ApiTestCase):
         instance_id, task_id = self._start_instance_and_get_task_id()
         lock_version = self.client.get(f'/v1/wf/process-instances/{instance_id}').json()['lock_version']
 
-        with patch('wf.services.process_service.cache_get_json', self.fake_redis.get), \
-             patch('wf.services.process_service.cache_set_json', self.fake_redis.set):
+        with patch('wf.services.process.forms.cache_get_json', self.fake_redis.get), \
+             patch('wf.services.process.forms.cache_set_json', self.fake_redis.set):
             complete = self.client.post(f'/v1/wf/tasks/{task_id}/complete', json={
                 'data': {'widoczne_zawsze': 'x', 'tylko_recenzja': 'tajne'},
                 'expected_lock_version': lock_version,

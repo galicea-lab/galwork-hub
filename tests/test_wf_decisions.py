@@ -8,7 +8,7 @@ import unittest
 
 from tests.base import ApiTestCase
 
-from wf.decisions import (
+from wf.engine.decisions import (
     DEFAULT_VALUE,
     Decision,
     DecisionOption,

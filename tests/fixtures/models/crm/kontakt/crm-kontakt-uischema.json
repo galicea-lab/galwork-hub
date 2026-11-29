@@ -1,0 +1,64 @@
+{
+  "ui:order": [
+    "Kontakt",
+    "Źródło i potrzeba",
+    "Kwalifikacja",
+    "Opieka",
+    "Odrzucenie"
+  ],
+  "Kontakt": {
+    "ui:order": [
+      "Osoba",
+      "Firma",
+      "Stanowisko",
+      "Email",
+      "Telefon"
+    ]
+  },
+  "Źródło i potrzeba": {
+    "ui:order": [
+      "Źródło",
+      "Opis potrzeby",
+      "Zgoda na kontakt"
+    ],
+    "Opis potrzeby": {
+      "ui:widget": "textarea"
+    }
+  },
+  "Kwalifikacja": {
+    "ui:order": [
+      "Ocena potencjału",
+      "Budżet",
+      "Planowany termin",
+      "Notatka z rozmowy"
+    ],
+    "Ocena potencjału": {
+      "ui:widget": "radio"
+    },
+    "Notatka z rozmowy": {
+      "ui:widget": "textarea"
+    }
+  },
+  "Opieka": {
+    "ui:order": [
+      "Opiekun"
+    ],
+    "Opiekun": {
+      "ui:help": "Do tej osoby trafia kwalifikacja i dalsza praca",
+      "ui:widget": "AsyncSelectWidget",
+      "ui:options": {
+        "endpoint": "/v1/wf/users",
+        "sourceName": "Opiekun kontaktu",
+        "sourceType": "Kartoteka Użytkowników"
+      }
+    }
+  },
+  "Odrzucenie": {
+    "ui:order": [
+      "Przyczyna odrzucenia"
+    ],
+    "Przyczyna odrzucenia": {
+      "ui:widget": "textarea"
+    }
+  }
+}

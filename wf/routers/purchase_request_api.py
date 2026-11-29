@@ -13,7 +13,7 @@ w których uczestniczą). Dalszy przebieg (akceptacje) idzie
 przez generyczny `wf/routers/human_task_router.py` (`GET/POST
 /tasks/...`) - nie ma tu osobnych endpointów na "zatwierdź"/"odrzuć",
 bo `wniosek-zakupowy.bpmn` wstrzykuje te decyzje automatycznie (zob.
-wf/decisions.py) do formularza zadania zatwierdzającego.
+wf/engine/decisions.py) do formularza zadania zatwierdzającego.
 """
 
 from __future__ import annotations

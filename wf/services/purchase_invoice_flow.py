@@ -19,7 +19,7 @@ anulowana):
   * uzgadnianie (`scripts/erpnext_invoices.py sync`, cron) - szkice faktur
     bez sprawy, np. po utraconym webhooku albo bez webhooka w ogóle.
 
-Kroki systemowe (serviceTask `handler`):
+Kroki systemowe (serviceTask `handler`, wf/handlers/erpnext.py):
   * `erpnext.faktura_akceptacja` - zapis pól `[erpnext] invoice_write_fields`
     (domyślnie `remarks=opis_merytoryczny, project=projekt` - projekt jest
     wymiarem księgowym w NAGŁÓWKU `Purchase Invoice`) i akcja
@@ -39,10 +39,8 @@ from typing import Any, Mapping
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from connector.base import ConnectorError
 from wf.models import ProcessInstance, ProcessModel, ProcessModelVersion
 from wf.schemas.wf_schemas import CurrentUser, ProcessInstanceStatus
-from wf.services import service_tasks
 
 logger = logging.getLogger(__name__)
 
@@ -176,51 +174,3 @@ def sync_drafts(db: Session, actor: CurrentUser, *, limit: int = 200, dry_run: b
         else:
             results.append(start_for_invoice(db, name, actor, connector=connector))
     return results
-
-
-# --- kroki systemowe ----------------------------------------------------------
-
-def _value(data: Mapping[str, Any], path: str) -> Any:
-    node: Any = data
-    for part in path.split('.'):
-        if not isinstance(node, Mapping):
-            return None
-        node = node.get(part)
-    return node
-
-
-@service_tasks.handler('erpnext.faktura_akceptacja')
-def accept_invoice(ctx: service_tasks.ServiceContext) -> service_tasks.ServiceResult:
-    name = ctx.data.get('faktura_erp')
-    if not name:
-        raise service_tasks.ServiceTaskError('brak faktura_erp w danych sprawy')
-    connector = _erp()
-    cfg = config(connector)
-    try:
-        doc = connector.get_doc(cfg.doctype, name)
-        if int(doc.get('docstatus') or 0) == 0:
-            values = {field: _value(ctx.data, path) for field, path in cfg.write_fields}
-            values = {field: value for field, value in values.items() if value not in (None, '')}
-            if values:
-                connector.update_doc(cfg.doctype, name, values)
-            if cfg.accept == 'workflow' and cfg.approve_action:
-                connector.apply_workflow_action(cfg.doctype, name, cfg.approve_action)
-            elif cfg.accept == 'submit':
-                connector.submit_doc(cfg.doctype, name)
-    except ConnectorError as exc:
-        raise service_tasks.ServiceTaskError(f'ERPNext ({name}): {exc}') from exc
-    return service_tasks.done({'status_erp': 'zaakceptowana'})
-
-
-@service_tasks.handler('erpnext.faktura_odrzucenie')
-def reject_invoice(ctx: service_tasks.ServiceContext) -> service_tasks.ServiceResult:
-    name = ctx.data.get('faktura_erp')
-    connector = _erp()
-    cfg = config(connector)
-    if name and cfg.reject_action:
-        try:
-            if int(connector.get_doc(cfg.doctype, name).get('docstatus') or 0) == 0:
-                connector.apply_workflow_action(cfg.doctype, name, cfg.reject_action)
-        except ConnectorError as exc:
-            raise service_tasks.ServiceTaskError(f'ERPNext ({name}): {exc}') from exc
-    return service_tasks.done({'status_erp': 'odrzucona'})

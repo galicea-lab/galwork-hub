@@ -25,16 +25,15 @@ def _service(element_id: str, handler: str, **props: str) -> str:
             f'{extra}</spiffworkflow:properties></bpmn:extensionElements></bpmn:serviceTask>')
 
 
-# uproszczony obieg "Wdrożenie obiegów": decyzja -> dokument -> wdrożenie
+# uproszczony obieg "Wdrożenie obiegów" (2026-11-27: wariant 1a) - zatwierdzenie
+# -> zapis wdrożeń; akt wskazany polem `dokument_id` (zarejestrowany w innej sprawie)
 WDROZENIE = f'''<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions {NS} id="d_w" targetNamespace="x">
   <bpmn:process id="Process_Wdrozenie" isExecutable="true">
     <bpmn:startEvent id="s" />
     <bpmn:sequenceFlow id="f1" sourceRef="s" targetRef="Task_D" />
-    <bpmn:userTask id="Task_D" name="Decyzja" />
-    <bpmn:sequenceFlow id="f2" sourceRef="Task_D" targetRef="Doc" />
-    {_service('Doc', 'dokumenty.glowny')}
-    <bpmn:sequenceFlow id="f3" sourceRef="Doc" targetRef="Wdr" />
+    <bpmn:userTask id="Task_D" name="Zatwierdzenie wdrożenia" />
+    <bpmn:sequenceFlow id="f3" sourceRef="Task_D" targetRef="Wdr" />
     {_service('Wdr', 'obiegi.wdrozenie', modelsField='Obiegi', modeField='Tryb', unitsField='Jednostki',
               fromField='Od', toField='Do', procedureField='Procedura dotychczasowa',
               actionField='Działanie')}
@@ -81,14 +80,20 @@ class RolloutTest(_Base):
         self.db.add(OrgMembership(user_id=(user or self.other).id, org_unit_id=unit.id))
         self.db.commit()
 
+    def act(self) -> str:
+        """Akt wdrożeniowy z osobnej sprawy (w obiegu: repozytorium regulacji)."""
+        self.as_owner()
+        holder = self.start('zamowienia')
+        return self.upload(holder['id'], role='main').json()['id']
+
     def decide(self, **fields) -> dict:
-        """Akt wdrożeniowy (administrator) - zwraca instancję decyzji."""
+        """Wdrożenie wskazujące akt (administrator) - zwraca instancję wdrożenia."""
+        act_id = fields.pop('dokument_id', None) or self.act()
         self.as_owner()
         decision = self.start('wdrozenie')
-        self.upload(decision['id'], role='main')
         [task] = self.open_tasks(decision['id'])
-        data = {'Obiegi': ['zamowienia'], 'Jednostki': [f'group:{self.unit_a.id}'],
-                'Działanie': 'wdrożenie', **fields}
+        data = {'dokument_id': act_id, 'Obiegi': ['zamowienia'],
+                'Jednostki': [f'group:{self.unit_a.id}'], 'Działanie': 'wdrożenie', **fields}
         self.complete(decision['id'], task, data)
         return self.client.get(f"/v1/wf/process-instances/{decision['id']}").json()
 
@@ -111,6 +116,10 @@ class RolloutTest(_Base):
         rollout = self.db.query(ProcessRollout).one()
         self.assertEqual((rollout.mode.value, rollout.org_unit_ids), ('test', [str(self.unit_a.id)]))
         self.assertEqual(rollout.act_version_no, 1)
+        # akt nie jest dołączany do sprawy wdrożenia - pozostaje w swojej sprawie
+        self.assertNotEqual(rollout.process_instance_id, None)
+        self.assertEqual(self.client.get(
+            f"/v1/wf/process-instances/{decision['id']}/documents").json(), [])
 
         self.member(self.unit_a1)  # jednostka podległa jest objęta wdrożeniem
         started = self.start_as_other()
@@ -167,6 +176,17 @@ class RolloutTest(_Base):
         self.assertIn('procedurę dotychczasową', decision['error_message'])
         self.assertEqual(self.db.query(ProcessRollout).count(), 0)
 
+    def test_rollout_requires_act(self):
+        # 2026-11-27: bez wskazanego aktu (i bez dokumentu w sprawie) nie ma wdrożenia
+        self.as_owner()
+        decision = self.start('wdrozenie')
+        [task] = self.open_tasks(decision['id'])
+        self.complete(decision['id'], task, {'Obiegi': ['zamowienia'], 'Działanie': 'wdrożenie',
+                                             'Tryb': 'produkcyjny', 'Od': '2020-01-01'})
+        state = self.client.get(f"/v1/wf/process-instances/{decision['id']}").json()
+        self.assertIn('Brak dokumentu aktu', state['error_message'])
+        self.assertEqual(self.db.query(ProcessRollout).count(), 0)
+
     def test_rollout_and_instance_mode_are_protected(self):
         self.decide(Tryb='produkcyjny', Od='2020-01-01')
         self.member(self.unit_a)
@@ -201,7 +221,7 @@ class RolloutTest(_Base):
     def test_test_case_is_not_sealed(self):
         valkey = FakeSealValkey(make_pki())
         for patcher in (mock.patch.dict(os.environ, {'SEAL_ENABLED': 'true'}),
-                        mock.patch('wf.services.seal_service_tasks._seal_connector',
+                        mock.patch('wf.handlers.pieczec._seal_connector',
                                    side_effect=lambda: FakeSealConnector(valkey))):
             patcher.start()
             self.addCleanup(patcher.stop)

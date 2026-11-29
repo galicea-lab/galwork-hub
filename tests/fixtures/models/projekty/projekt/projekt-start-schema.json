@@ -1,0 +1,47 @@
+{
+  "title": "Projekt - start",
+  "type": "object",
+  "required": [
+    "Nazwa projektu"
+  ],
+  "properties": {
+    "Nazwa projektu": {
+      "type": "string",
+      "title": "Nazwa projektu",
+      "x-permissions": {
+        "Start": "editable"
+      }
+    },
+    "Definicja": {
+      "type": "object",
+      "title": "Definicja",
+      "properties": {
+        "Cel projektu": {
+          "type": "string",
+          "title": "Cel projektu",
+          "x-permissions": {
+            "Start": "editable"
+          }
+        },
+        "Kierownik projektu": {
+          "type": "string",
+          "title": "Kierownik projektu",
+          "x-permissions": {
+            "Start": "editable"
+          }
+        },
+        "Termin": {
+          "type": "string",
+          "format": "date",
+          "title": "Termin",
+          "x-permissions": {
+            "Start": "editable"
+          }
+        }
+      },
+      "x-permissions": {
+        "Start": "editable"
+      }
+    }
+  }
+}

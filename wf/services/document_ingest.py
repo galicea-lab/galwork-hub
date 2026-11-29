@@ -100,6 +100,40 @@ def submit_pending(db: Session, paperless, *, limit: int = 50) -> SubmitResult:
     return result
 
 
+def relink_duplicates(db: Session, paperless, *, limit: int = 50) -> int:
+    """2026-11-27: wersje-duplikaty bez treści (plik ze stagingu usunięty,
+    zanim hub zapisywał id istniejącego dokumentu) - podpięcie do dokumentu
+    Paperless z komunikatu duplikatu ("(#123)"), po sprawdzeniu skrótu treści."""
+    from connector.paperless.connector import duplicate_id_from_text
+    versions = db.execute(
+        select(DocumentVersion)
+        .where(DocumentVersion.ingest_status == IngestStatus.DUPLICATE,
+               DocumentVersion.paperless_version_id.is_(None))
+        .limit(limit)
+    ).scalars().all()
+    linked = 0
+    for version in versions:
+        if version.staging_path and os.path.exists(version.staging_path):
+            continue  # treść jest lokalnie
+        doc_id = duplicate_id_from_text(version.ingest_error)
+        if doc_id is None:
+            continue
+        try:
+            content = paperless.download_document(doc_id, original=True)
+        except Exception as exc:  # Paperless niedostępny - kolejna próba w następnym cyklu
+            logger.warning('document_ingest: duplikat %s v%s: %s', version.document_id,
+                           version.version_no, exc)
+            continue
+        if paperless.sha256_of(content) != version.sha256:
+            logger.error('document_ingest: dokument Paperless #%s ma inną treść niż %s v%s',
+                         doc_id, version.document_id, version.version_no)
+            continue
+        version.paperless_version_id = doc_id
+        linked += 1
+    db.commit()
+    return linked
+
+
 def poll_submitted(db: Session, paperless, *, actor, limit: int = 50) -> int:
     from connector.edoreczenia.edr_paperless import poll_submitted_documents
     return poll_submitted_documents(db, paperless, actor=actor, limit=limit)

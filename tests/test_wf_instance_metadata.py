@@ -32,6 +32,9 @@ BPMN = f'''<?xml version="1.0" encoding="UTF-8"?>
 </bpmn:definitions>'''
 START = {'type': 'object', 'properties': {
     'Nazwa': {'type': 'string', 'title': 'Nazwa systemu'},
+    # 2026-11-28: pole z oneOf (const + title) - etykiety wartości kolumny
+    'Status': {'type': 'string', 'title': 'Status', 'oneOf': [
+        {'const': '1', 'title': 'Obowiązujący'}, {'const': '3', 'title': 'Uchylony'}]},
     'Szczegóły': {'type': 'object', 'properties': {
         'Kategoria': {'type': 'string', 'title': 'Kategoria', 'enum': ['krytyczny', 'zwykły']}}}}}
 UZUP = {'type': 'object', 'properties': {
@@ -39,7 +42,7 @@ UZUP = {'type': 'object', 'properties': {
     'Przegląd': {'type': 'string', 'format': 'date', 'title': 'Data przeglądu'}}}
 META = {'key': 'rej', 'metadata_extraction_paths': [
     {'key': 'nazwa', 'path': 'Nazwa'}, {'key': 'kategoria', 'path': 'Szczegóły.Kategoria'},
-    {'key': 'przeglad', 'path': 'Przegląd'}]}
+    {'key': 'przeglad', 'path': 'Przegląd'}, {'key': 'status', 'path': 'Status'}]}
 
 
 class InstanceMetadataTest(ApiTestCase):
@@ -119,6 +122,9 @@ class InstanceMetadataTest(ApiTestCase):
              'enum': ['krytyczny', 'zwykły']},
             {'key': 'przeglad', 'path': 'Przegląd', 'title': 'Data przeglądu', 'type': 'string',
              'format': 'date'},
+            # 2026-11-28: wartości pól oneOf (const + title) jako etykiety kolumny
+            {'key': 'status', 'path': 'Status', 'title': 'Status', 'type': 'string',
+             'labels': {'1': 'Obowiązujący', '3': 'Uchylony'}},
         ])
 
     def test_invalid_paths_are_rejected(self):

@@ -1,0 +1,57 @@
+{
+  "title": "Oferta - start",
+  "type": "object",
+  "properties": {
+    "Oferta": {
+      "type": "object",
+      "title": "Oferta",
+      "properties": {
+        "Kontrahent": {
+          "type": "string",
+          "title": "Kontrahent"
+        },
+        "Osoba kontaktowa": {
+          "type": "string",
+          "title": "Osoba kontaktowa"
+        },
+        "Przedmiot oferty": {
+          "type": "string",
+          "title": "Przedmiot oferty"
+        },
+        "Wartość netto": {
+          "type": "number",
+          "title": "Wartość netto (PLN)"
+        },
+        "Termin ważności": {
+          "type": "string",
+          "title": "Termin ważności oferty",
+          "format": "date"
+        }
+      }
+    },
+    "Wysyłka": {
+      "type": "object",
+      "title": "Wysyłka",
+      "properties": {
+        "Adres e-Doręczeń": {
+          "type": "string",
+          "title": "Adres do doręczeń elektronicznych klienta"
+        },
+        "Opiekun": {
+          "type": "string",
+          "title": "Opiekun oferty"
+        }
+      }
+    },
+    "Akceptacja": {
+      "type": "object",
+      "title": "Akceptacja",
+      "properties": {
+        "Kierownik CRM": {
+          "type": "string",
+          "title": "Kierownik akceptujący ofertę"
+        }
+      }
+    }
+  }
+}

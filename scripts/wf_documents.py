@@ -43,8 +43,11 @@ def main() -> int:
     result = document_ingest.submit_pending(db, paperless, limit=args.limit)
     handled = document_ingest.poll_submitted(db, paperless, actor=_system_user(db),
                                              limit=args.limit)
+    # 2026-11-27: duplikaty, które straciły plik lokalny - podpięcie do archiwum
+    relinked = document_ingest.relink_duplicates(db, paperless, limit=args.limit)
     print(f"wysłane: {result.submitted}, do ponowienia: {result.retried_later}, "
-          f"odrzucone: {result.rejected}, wyniki konsumpcji: {handled}")
+          f"odrzucone: {result.rejected}, wyniki konsumpcji: {handled}, "
+          f"podpięte duplikaty: {relinked}")
     return 1 if result.rejected else 0
   finally:
     db.close()

@@ -79,12 +79,16 @@ async def upload_instance_document(
     # odczyt o 1 bajt ponad limit - wykrycie zbyt dużego pliku bez wczytywania całości
     content = await file.read(instance_documents.MAX_SIZE_BYTES + 1)
     try:
-        return instance_documents.add_document(
+        document = instance_documents.add_document(
             db, instance, current_user, content=content, file_name=file.filename or '',
             title=title, role=role, document_id=document_id, task_id=task_id, label=label)
     except DocumentError as exc:
         db.rollback()
         raise _http(exc) from exc
+    # 2026-11-27: krok czekający na dokument wykonuje się od razu po wgraniu
+    from wf.services.process_service import get_service
+    get_service().document_added(db, instance, current_user)
+    return document
 
 
 @router.get("/process-instances/{instance_id}/documents/{document_id}",

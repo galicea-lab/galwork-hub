@@ -1,0 +1,41 @@
+{
+    "description": "Pisma przychodzące",
+    "display_name": "Pisma przychodzące",
+    "exception_notification_addresses": [],
+    "fault_or_suspend_on_exception": "fault",
+    "metadata_extraction_paths": [
+        {
+            "key": "temat",
+            "path": "Temat"
+        },
+        {
+            "key": "nadawca",
+            "path": "Nadawca.Nazwa nadawcy"
+        },
+        {
+            "key": "zrodlo",
+            "path": "Źródło"
+        },
+        {
+            "key": "data_wplywu",
+            "path": "Data wpływu"
+        },
+        {
+            "key": "teczka",
+            "path": "Teczka.Teczka Sprawy"
+        },
+        {
+            "key": "sygnatura",
+            "path": "Teczka.Sygnatura dokumentu wg instrukcji kancelaryjnej"
+        }
+    ],
+    "primary_file_name": "pisma-przychodzace.bpmn",
+    "primary_process_id": "Process_Pisma_przychodzace",
+    "galwork": {
+        "start_groups": [
+            "kancelaria"
+        ],
+        "record_step": "Archiwum pism przychodzących",
+        "edit_step": "Obsługa kancelaryjna pisma"
+    }
+}

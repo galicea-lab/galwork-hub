@@ -1,0 +1,189 @@
+{#-  karta projektu - identyfikacja, cel, kamienie milowe, zespół, ryzyka, mierniki, akceptacja. -#}
+{#- 2026-11-28: karta dostępna w krokach Task_08 "W realizacji" i Task_04 "Zakończony" - Task_07 jest krokiem systemowym. -#}
+{#- Obieg: projekty/projekt | krok: Task_08 "W realizacji" | formularz: projekt-pr-schema.json | priorytet: C #}
+{% extends "_wzory/karta.html.j2" %}
+{% import "_base/makra.j2" as m %}
+{%- set dane = f if (f is defined and f) else {} -%}
+
+{%- set tytul = "KARTA PROJEKTU" -%}
+
+{%- set nazwa = m.w1(dane, "Nazwa projektu") | trim -%}
+{%- set cel = m.w(dane, "Definicja", "Cel projektu") | trim -%}
+{%- set projekt_nadrzedny = m.w(dane, "Definicja", "Projekt nadrzędny") | trim -%}
+{%- set termin = m.w(dane, "Definicja", "Termin") | trim -%}
+{%- set kierownik = m.w(dane, "Definicja", "Kierownik projektu") | trim -%}
+{%- set uczestnicy = m.w(dane, "Definicja", "Uczestnicy") | trim -%}
+{%- set wydatki_plan = (m.w(dane, "Definicja", "Wydatki według planu") | trim | replace(".", ",")) -%}
+{%- set budzet = (m.w(dane, "Definicja", "Budżet") | trim | replace(".", ",")) -%}
+{%- set pracochlonnosc = (m.w(dane, "Definicja", "Planowana pracochłonność") | trim | replace(".", ",")) -%}
+{%- set akceptacja_projektu = m.w1(dane, "Kto akceptuje rozpoczęcie projektu") | trim -%}
+{%- set akceptacja_wdrozenia = m.w1(dane, "Kto akceptuje ropoczęcie wdrożenia") | trim -%}
+{%- set efekty_opis = m.w(dane, "Efekty", "Opis") | trim -%}
+{%- set efekty_link = m.w(dane, "Efekty", "Link") | trim -%}
+{%- set efekty_dokumentacja = m.w(dane, "Efekty", "Dokumentacja") | trim -%}
+{%- set psp_nadrzedny = m.w1(dane, "PSP / nadrzedny projekt") | trim -%}
+{%- set link_azure = m.w1(dane, "link Azure DevOps") | trim -%}
+{%- set link_gitlab = m.w1(dane, "link Gitlab") | trim -%}
+{%- set zespol_teams = m.w1(dane, "Zespół Ms Teams") | trim -%}
+{%- set obsługa_serwiowa = dane.get("Obsługa serwiowa") or [] -%}
+{%- set plan = dane.get("Ramowy plan projektu") or [] -%}
+{%- set dzialania = dane.get("Lista działań") or [] -%}
+{%- set zakupy = dane.get("Zakupy planowane w ramach projektu") or [] -%}
+{%- set przetargi = dane.get("Lista przetargów") or [] -%}
+{%- set finansowanie = dane.get("Finansowanie") or [] -%}
+{%- set kamienie = plan | selectattr("Kamień milowy") | list -%}
+{%- set zrodla = finansowanie | map(attribute="Żródło finansowania") | select | join(", ") -%}
+
+{%- set podtytul = nazwa or "Projekt Uczelni" -%}
+{%- set znak = ("PR/" ~ nazwa) if nazwa else '' -%}
+{%- set dane_identyfikacyjne = [
+     ("Definicja", "Kierownik projektu", "Kierownik projektu"),
+     ("Definicja", "Termin", "Termin realizacji")] -%}
+
+{%- set rodo_cel = "prowadzenie dokumentacji projektu, ustalenie odpowiedzialności za realizację zadań oraz rozliczenie wydatków projektu" -%}
+{%- set rodo_podstawa = "art. 6 ust. 1 lit. c i e RODO w związku z art. 68 ustawy z dnia 20 lipca 2018 r. – Prawo o szkolnictwie wyższym i nauce oraz przepisami o finansach publicznych i rachunkowości" -%}
+
+{% block tresc_karty %}
+{{ m.sekcja("Identyfikacja projektu") }}
+{{ m.tabela(["Element", "Wartość"], [
+  ["Nazwa projektu", nazwa or "……"],
+  ["Numer projektu (PSP)", psp_nadrzedny or "……"],
+  ["Kierownik projektu", kierownik or "……"],
+  ["Termin realizacji", termin or "……"],
+  ["Budżet projektu (zł)", (budzet ~ " zł") if budzet else "……"],
+  ["Wydatki według planu (zł)", (wydatki_plan ~ " zł") if wydatki_plan else "……"],
+  ["Planowana pracochłonność (godz.)", pracochlonnosc or "……"],
+  ["Źródło finansowania", zrodla or "……"],
+  ["Projekt nadrzędny", projekt_nadrzedny or "……"],
+], "kompaktowa") }}
+
+{{ m.sekcja("Cel i zakres projektu") }}
+{%- if cel %}
+<p>{{ cel }}</p>
+{%- else %}
+<p>Cel projektu: {{ m.linia('34em') }}</p>
+{%- endif %}
+{%- if efekty_opis %}
+<p>Efekty planowane do osiągnięcia: {{ efekty_opis }}</p>
+{%- endif %}
+{%- if efekty_dokumentacja or efekty_link %}
+<p class="drobny">Dokumentacja efektów: {{ efekty_dokumentacja or "……" }}{% if efekty_link %} · {{ efekty_link }}{% endif %}</p>
+{%- endif %}
+
+{{ m.sekcja("Źródła finansowania") }}
+<table class="tabela kompaktowa">
+  <thead><tr><th>Źródło finansowania</th><th>Opis</th><th>Kwota (zł)</th></tr></thead>
+  <tbody>
+  {%- for pozycja in finansowanie %}
+  {%- set kwota = (pozycja.get("Kwota") | string | replace(".", ",")) if pozycja.get("Kwota") is not none else "……" -%}
+    <tr><td>{{ pozycja.get("Żródło finansowania") or "……" }}</td><td>{{ pozycja.get("Opis") or "……" }}</td><td>{{ kwota }}</td></tr>
+  {%- else %}
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+
+{{ m.sekcja("Kamienie milowe") }}
+<table class="tabela kompaktowa">
+  <thead><tr><th>Termin</th><th>Etap / cel (definicja PSP)</th><th>Element PSP</th><th>Pracochłonność</th></tr></thead>
+  <tbody>
+  {%- for etap in kamienie %}
+  {%- set praco = (etap.get("Pracochłonność") | string | replace(".", ",")) if etap.get("Pracochłonność") is not none else "……" -%}
+    <tr><td>{{ etap.get("Termin") or "……" }}</td><td>{{ etap.get("Etap / cel (definicja PSP)") or "……" }}</td><td>{{ etap.get("Element PSP") or "……" }}</td><td>{{ praco }}</td></tr>
+  {%- else %}
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+
+{{ m.sekcja("Ramowy plan projektu") }}
+<table class="tabela kompaktowa">
+  <thead><tr><th>Termin</th><th>Etap / cel</th><th>Opis skrócony</th><th>Kamień milowy</th><th>Pracochłonność</th></tr></thead>
+  <tbody>
+  {%- for etap in plan %}
+  {%- set praco = (etap.get("Pracochłonność") | string | replace(".", ",")) if etap.get("Pracochłonność") is not none else "……" -%}
+    <tr><td>{{ etap.get("Termin") or "……" }}</td><td>{{ etap.get("Etap / cel (definicja PSP)") or "……" }}</td><td>{{ etap.get("Opis skrócony do 20 znaków") or "……" }}</td><td>{{ "tak" if etap.get("Kamień milowy") else "nie" }}</td><td>{{ praco }}</td></tr>
+  {%- else %}
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+
+{{ m.sekcja("Zespół projektowy") }}
+<p>Uczestnicy projektu: <span class="wypelnienie">{{ uczestnicy or "……" }}</span></p>
+{%- if obsługa_serwiowa %}
+<p>Obsługa serwisowa i wsparcie techniczne:</p>
+<ul class="zwykle">
+  {%- for osoba in obsługa_serwiowa %}
+  <li>{{ osoba }}</li>
+  {%- endfor %}
+</ul>
+{%- endif %}
+<p class="drobny">Narzędzia pracy zespołu: {% if zespol_teams %}zespół MS Teams „{{ zespol_teams }}”; {% endif %}{% if link_azure %}Azure DevOps – {{ link_azure }}; {% endif %}{% if link_gitlab %}GitLab – {{ link_gitlab }}; {% endif %}{% if not (zespol_teams or link_azure or link_gitlab) %}{{ m.linia('20em') }}{% endif %}</p>
+
+{{ m.sekcja("Ryzyka w projekcie") }}
+<table class="tabela kompaktowa">
+  <thead><tr><th>Lp.</th><th>Zidentyfikowane ryzyko</th><th>Prawdopodobieństwo</th><th>Wpływ</th><th>Działanie zaradcze</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>……</td><td>……</td><td>……</td><td>……</td></tr>
+    <tr><td>2</td><td>……</td><td>……</td><td>……</td><td>……</td></tr>
+    <tr><td>3</td><td>……</td><td>……</td><td>……</td><td>……</td></tr>
+  </tbody>
+</table>
+<p class="drobny">Sekcję ryzyk wypełnia kierownik projektu na etapie planowania; jeżeli w projekcie nie zidentyfikowano ryzyk, w wierszu pierwszym wpisuje się „nie zidentyfikowano”, a pozostałe wiersze pozostawia się niewypełnione.</p>
+
+{{ m.sekcja("Mierniki realizacji celu") }}
+<table class="tabela kompaktowa">
+  <thead><tr><th>Zadanie służące realizacji celu</th><th>Wskaźnik</th><th>Planowana wartość na koniec okresu</th><th>Pracochłonność</th></tr></thead>
+  <tbody>
+  {%- for dzialanie in dzialania %}
+  {%- set praco = (dzialanie.get("Planowana pracochłonność") | string | replace(".", ",")) if dzialanie.get("Planowana pracochłonność") is not none else "……" -%}
+    <tr><td>{{ dzialanie.get("Zadanie służące realizacji celu") or "……" }}</td><td>{{ dzialanie.get("Wskaźnik określający stopień osiągnięcia celu") or "……" }}</td><td>{{ dzialanie.get("Planowana wartość wskaźnika na koniec okresu") or "……" }}</td><td>{{ praco }}</td></tr>
+  {%- else %}
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+
+{{ m.sekcja("Zakupy i postępowania planowane w projekcie") }}
+<table class="tabela kompaktowa">
+  <thead><tr><th>Przedmiot wraz z opisem</th><th>Ilość</th><th>j.m.</th><th>Wartość szacunkowa brutto</th></tr></thead>
+  <tbody>
+  {%- for zakup in zakupy %}
+  {%- set ilosc = (zakup.get("Ilość") | string | replace(".", ",")) if zakup.get("Ilość") is not none else "……" -%}
+  {%- set wartosc = (zakup.get("Wartość szacunkowa brutto") | string | replace(".", ",")) if zakup.get("Wartość szacunkowa brutto") is not none else "……" -%}
+    <tr><td>{{ zakup.get("Przedmiot wraz z opisem") or "……" }}</td><td>{{ ilosc }}</td><td>{{ zakup.get("j.m.") or "……" }}</td><td>{{ wartosc }}</td></tr>
+  {%- else %}
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+{%- if przetargi %}
+<p>Postępowania o udzielenie zamówienia:{% for przetarg in przetargi %} {{ przetarg.get("Przetarg") }}{% if not loop.last %},{% endif %}{% endfor %}.</p>
+{%- endif %}
+{% endblock %}
+
+{% block podsumowanie %}
+{{ m.sekcja("Podsumowanie planu") }}
+{{ m.tabela(["Pozycja", "Wartość"], [
+  ["Budżet projektu", (budzet ~ " zł") if budzet else "……"],
+  ["Wydatki według planu", (wydatki_plan ~ " zł") if wydatki_plan else "……"],
+  ["Planowana pracochłonność", (pracochlonnosc ~ " godz.") if pracochlonnosc else "……"],
+  ["Liczba etapów w ramowym planie", plan | length],
+  ["Liczba kamieni milowych", kamienie | length],
+  ["Liczba działań w planie działań", dzialania | length],
+  ["Liczba pozycji zakupowych", zakupy | length],
+]) }}
+<p>Kartę projektu sporządza się na etapie planowania i aktualizuje przy każdej zmianie zakresu, terminu lub budżetu. Zmiana budżetu wymaga ponownej akceptacji osób wskazanych w sekcji akceptacji.</p>
+{% endblock %}
+
+{% block uwagi %}
+{%- if projekt_nadrzedny or psp_nadrzedny %}
+<p class="drobny">Projekt realizowany w ramach: {{ projekt_nadrzedny or psp_nadrzedny or "……" }}.</p>
+{%- endif %}
+{% endblock %}
+
+{% block podpisy %}
+{{ m.podpisy([("Kierownik projektu", kierownik, termin), ("Akceptacja rozpoczęcia projektu", akceptacja_projektu, ""), ("Akceptacja rozpoczęcia wdrożenia", akceptacja_wdrozenia, "")]) }}
+<p class="pieczec">(podpisy kierownika projektu oraz osób akceptujących rozpoczęcie projektu i wdrożenia)</p>
+{% endblock %}

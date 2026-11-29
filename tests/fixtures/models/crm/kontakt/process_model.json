@@ -1,0 +1,42 @@
+{
+    "description": "Potencjalny klient (lead): rejestracja kontaktu, kwalifikacja i przekazanie do szansy sprzedaży.",
+    "display_name": "Kontakt CRM",
+    "exception_notification_addresses": [],
+    "fault_or_suspend_on_exception": "fault",
+    "metadata_extraction_paths": [
+        {
+            "key": "osoba",
+            "path": "Kontakt.Osoba"
+        },
+        {
+            "key": "firma",
+            "path": "Kontakt.Firma"
+        },
+        {
+            "key": "email",
+            "path": "Kontakt.Email"
+        },
+        {
+            "key": "zrodlo",
+            "path": "Źródło i potrzeba.Źródło"
+        },
+        {
+            "key": "ocena",
+            "path": "Kwalifikacja.Ocena potencjału"
+        },
+        {
+            "key": "opiekun",
+            "path": "Opieka.Opiekun"
+        }
+    ],
+    "primary_file_name": "crm-kontakt.bpmn",
+    "primary_process_id": "Process_Crm_Kontakt",
+    "key": "crm-kontakt",
+    "galwork": {
+        "start_groups": [
+            "crm"
+        ],
+        "record_step": "Archiwum kontaktów",
+        "edit_step": "Kwalifikacja kontaktu"
+    }
+}

@@ -20,17 +20,28 @@ from wf.services.filesystem_sync import SyncResult, discover_process_folders, sy
 
 
 def _write_folder(root: str, rel_path: str, *, process_id: str, name: str,
-                  key: str | None = None, with_form: bool = False) -> str:
+                  key: str | None = None, with_form: bool = False,
+                  form_ref: str | None = None) -> str:
     folder = os.path.join(root, rel_path)
     os.makedirs(folder, exist_ok=True)
     basename = os.path.basename(folder)
+    # 2026-11-28: `form_ref` - userTask wskazujący plik formularza po nazwie
+    # (test referencji do nieistniejącego pliku).
+    task = '<bpmn:userTask id="Task_1" name="Krok" />'
+    if form_ref:
+        task = ('<bpmn:userTask id="Task_1" name="Krok"><bpmn:extensionElements>'
+                '<spiffworkflow:properties>'
+                '<spiffworkflow:property name="formJsonSchemaFilename" '
+                f'value="{form_ref}" />'
+                '</spiffworkflow:properties></bpmn:extensionElements></bpmn:userTask>')
     bpmn = (
         '<?xml version="1.0" encoding="UTF-8"?>'
         '<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" '
+        'xmlns:spiffworkflow="http://spiffworkflow.org/bpmn/schema/1.0/core" '
         f'id="defs_{process_id}" targetNamespace="http://bpmn">'
         f'<bpmn:process id="{process_id}" name="{name}" isExecutable="true">'
         '<bpmn:startEvent id="Start" />'
-        '<bpmn:userTask id="Task_1" name="Krok" />'
+        f'{task}'
         '</bpmn:process></bpmn:definitions>'
     )
     with open(os.path.join(folder, f'{basename}.bpmn'), 'w', encoding='utf-8') as f:
@@ -152,6 +163,21 @@ class SyncFolderTest(ApiTestCase):
             result = sync_folder(self.db, folder)
 
             self.assertEqual(result.status, 'error')
+
+    def test_form_reference_to_missing_file_is_a_sync_error(self):
+        # 2026-11-28: BPMN wskazuje plik formularza, którego w folderze nie
+        # ma (np. po zmianie nazwy modelu) - szkic powstawał z pustym
+        # formularzem, a karta mówiła „Model … nie ma opublikowanego
+        # formularza startowego”. Synchronizacja ma zgłosić brakujący plik.
+        with tempfile.TemporaryDirectory() as root:
+            folder = _write_folder(root, 'proces-a', process_id='Process_A', name='Proces A',
+                                   form_ref='proces-a-brak-schema.json')
+
+            result = sync_folder(self.db, folder)
+
+            self.assertEqual(result.status, 'error')
+            self.assertIn('proces-a-brak-schema.json', result.detail)
+            self.assertIsNone(self.db.query(ProcessModel).filter_by(key='proces-a').one_or_none())
 
     def test_sync_all_walks_whole_tree(self):
         with tempfile.TemporaryDirectory() as root:

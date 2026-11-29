@@ -11,7 +11,8 @@ Tryb dotyczy obiegu (modelu procesu), nie jego wersji:
     (`previous_procedure` - gdzie jest),
   * `production` - obieg jest trybem obowiązującym.
 
-Wdrożenie powstaje tylko z aktu (krok systemowy `obiegi.wdrozenie` w obiegu
+Wdrożenie powstaje tylko z aktu (krok systemowy `obiegi.wdrozenie`,
+wf/handlers/obiegi.py, w obiegu
 "Wdrożenie obiegów"); jeden akt może wprowadzić kilka obiegów naraz. Nowe
 wdrożenie tego samego obiegu w tych samych jednostkach zamyka poprzednie
 (np. test -> produkcja). Zakres: jednostki organizacyjne (`OrgUnit`, z
@@ -53,15 +54,13 @@ from wf.models import (
     RolloutMode,
 )
 from wf.schemas.wf_schemas import CurrentUser, EventType
-from wf.services import service_tasks
-from wf.services.service_tasks import ServiceContext, ServiceResult, ServiceTaskError
 
 MODE_LABELS = {
     RolloutMode.TEST: 'testowy',
     RolloutMode.AUXILIARY: 'pomocniczy',
     RolloutMode.PRODUCTION: 'produkcyjny',
 }
-_MODE_ALIASES = {
+MODE_ALIASES = {
     'test': RolloutMode.TEST, 'testowy': RolloutMode.TEST,
     'auxiliary': RolloutMode.AUXILIARY, 'pomocniczy': RolloutMode.AUXILIARY,
     'production': RolloutMode.PRODUCTION, 'produkcyjny': RolloutMode.PRODUCTION,
@@ -82,7 +81,7 @@ def enforcement() -> str:
 
 # --- jednostki --------------------------------------------------------------
 
-def _unit_id(raw: Any) -> uuid.UUID:
+def unit_id(raw: Any) -> uuid.UUID:
     text = str(raw.get('value') if isinstance(raw, Mapping) else raw).strip()
     if text.startswith('group:'):
         text = text[len('group:'):]
@@ -252,102 +251,6 @@ def log_publication(db: Session, version: ProcessModelVersion, actor: CurrentUse
             'content_hash': version.content_hash, 'git_tag': version.git_tag})
         count += 1
     return count
-
-
-# --- krok systemowy ------------------------------------------------------------
-
-def _get_path(data: Mapping[str, Any], path: str | None) -> Any:
-    node: Any = data
-    for part in (path or '').split('.'):
-        if not part:
-            return None
-        if not isinstance(node, Mapping) or part not in node:
-            return None
-        node = node[part]
-    return node
-
-
-def _date(value: Any, label: str) -> date | None:
-    if not value:
-        return None
-    try:
-        return date.fromisoformat(str(value)[:10])
-    except ValueError as exc:
-        raise ServiceTaskError(f"Pole '{label}' nie jest datą: {value!r}") from exc
-
-
-def _list(value: Any) -> list:
-    return value if isinstance(value, list) else ([value] if value else [])
-
-
-@service_tasks.handler('obiegi.wdrozenie')
-def rollout_step(ctx: ServiceContext) -> ServiceResult:
-    """Wdrożenia (albo zakończenia wdrożeń) obiegów z aktu sprawy.
-
-    Właściwości: `modelsField` (lista kluczy modeli), `modeField`
-    (testowy/pomocniczy/produkcyjny), `unitsField` (jednostki), `fromField`,
-    `toField`, `procedureField`, `actionField` (wdrożenie / zakończenie).
-    Akt: `dokument_id` (bieżąca wersja - zwykle opieczętowana).
-    Ponowne wykonanie w tej samej sprawie nie dubluje wdrożeń."""
-    from wf.services.legal_acts import _context_document
-
-    params, data = ctx.params, ctx.data
-    document = _context_document(ctx)
-    if not document.current_version_no:
-        raise ServiceTaskError(f"Akt '{document.title}' nie ma wersji pliku")
-    keys = [str(k.get('value') if isinstance(k, Mapping) else k)
-            for k in _list(_get_path(data, params.get('modelsField')))]
-    if not keys:
-        raise ServiceTaskError("Akt nie wskazuje żadnego obiegu")
-    models = {m.key: m for m in ctx.db.execute(
-        select(ProcessModel).where(ProcessModel.key.in_(keys))).scalars()}
-    unknown = [k for k in keys if k not in models]
-    if unknown:
-        raise ServiceTaskError(f"Nieznane obiegi: {', '.join(unknown)}")
-    try:
-        units = [_unit_id(u) for u in _list(_get_path(data, params.get('unitsField')))]
-    except RolloutError as exc:
-        raise ServiceTaskError(str(exc)) from exc
-    valid_from = _date(_get_path(data, params.get('fromField')), params.get('fromField') or 'od')
-    if valid_from is None:
-        raise ServiceTaskError("Podaj datę rozpoczęcia wdrożenia")
-    action = str(_get_path(data, params.get('actionField')) or 'wdrożenie').strip().lower()
-
-    done_here = {r.process_model_id for r in ctx.db.execute(select(ProcessRollout).where(
-        ProcessRollout.process_instance_id == ctx.instance.id)).scalars()}
-    created, closed = [], []
-    try:
-        if action.startswith('zako'):
-            for key in keys:
-                for rollout in close_rollouts(ctx.db, process_model=models[key], org_unit_ids=units,
-                                              on=valid_from, actor=ctx.actor,
-                                              reason=f"zakończone aktem {document.title}"):
-                    closed.append({'obieg': key, 'wdrozenie': str(rollout.id)})
-        else:
-            mode = _MODE_ALIASES.get(str(_get_path(data, params.get('modeField')) or '').strip().lower())
-            if mode is None:
-                raise ServiceTaskError("Wybierz tryb: testowy, pomocniczy albo produkcyjny")
-            valid_to = _date(_get_path(data, params.get('toField')), params.get('toField') or 'do')
-            procedure = _get_path(data, params.get('procedureField'))
-            for key in keys:
-                if models[key].id in done_here:
-                    continue
-                rollout = create_rollout(
-                    ctx.db, process_model=models[key], mode=mode, org_unit_ids=units,
-                    valid_from=valid_from, valid_to=valid_to, act_document=document,
-                    act_version_no=document.current_version_no, previous_procedure=procedure,
-                    actor=ctx.actor, process_instance=ctx.instance)
-                created.append({'obieg': key, 'wdrozenie': str(rollout.id), 'tryb': mode.value})
-    except RolloutError as exc:
-        raise ServiceTaskError(str(exc)) from exc
-
-    from wf.services.process_service import get_service
-    if created or closed:
-        get_service()._add_event(ctx.db, ctx.instance, EventType.ROLLOUT_CHANGED, actor=ctx.actor,
-                                 payload={'document_id': str(document.id),
-                                          'act_version_no': document.current_version_no,
-                                          'created': created, 'closed': closed})
-    return service_tasks.done({'wdrozenia': created, 'zakonczenia': closed})
 
 
 def is_test(instance: ProcessInstance | None) -> bool:

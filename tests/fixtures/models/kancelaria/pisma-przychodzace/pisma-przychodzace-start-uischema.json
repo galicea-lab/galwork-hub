@@ -1,0 +1,30 @@
+{
+  "ui:order": [
+    "Źródło",
+    "Data wpływu",
+    "Nadawca",
+    "Temat"
+  ],
+  "Źródło": {
+    "ui:widget": "radio",
+    "ui:help": "Skąd pismo wpłynęło. Dla e-Doręczeń wypełnia to hub przy odbiorze wiadomości."
+  },
+  "Data wpływu": {
+    "ui:help": "Dzień wpływu pisma do kancelarii (dla e-Doręczeń: data wiadomości)."
+  },
+  "Nadawca": {
+    "ui:order": [
+      "Nazwa nadawcy",
+      "Adres e-doręczeń"
+    ],
+    "Nazwa nadawcy": {
+      "ui:help": "Nadawca pisma — osoba, instytucja albo adres z bazy adresów do doręczeń."
+    },
+    "Adres e-doręczeń": {
+      "ui:help": "Adres do doręczeń elektronicznych nadawcy (AE:PL-…), jeśli pismo przyszło przez e-Doręczenia."
+    }
+  },
+  "Temat": {
+    "ui:help": "Temat pisma; staje się tytułem sprawy."
+  }
+}

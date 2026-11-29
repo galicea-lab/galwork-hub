@@ -1,0 +1,134 @@
+{#-  metryka teczki sprawy - spis zawartości akt z kategorią archiwalną z JRWA. -#}
+{#- Obieg: sprawy/teczka-sprawy | krok: Task_04 "Archiwum" | formularz: teczka-sprawy-teczka-schema.json | priorytet: C #}
+{% extends "_wzory/karta.html.j2" %}
+{% import "_base/makra.j2" as m %}
+{%- set dane = f if (f is defined and f) else {} -%}
+
+{%- set tytul = "METRYKA TECZKI SPRAWY" -%}
+
+{%- set opis_sprawy = m.w1(dane, "Krótki opis  sprawy") | trim -%}
+{%- set kategoria_spraw = m.w1(dane, "Kategoria spraw") | trim -%}
+{%- set nr_teczki = m.w1(dane, "Nr teczki") | trim -%}
+{%- set termin_realizacji = m.w1(dane, "Termin realizacji") | trim -%}
+{%- set terminarz = m.w1(dane, "Terminarz") | trim -%}
+{%- set jrwa = m.w(dane, "Dane teczki", "JRWA") | trim -%}
+{%- set symbol_jrwa = m.w(dane, "Dane teczki", "Symbol wg JRWA") | trim -%}
+{%- set kategoria_arch = m.w(dane, "Dane teczki", "Kategoria archiwizacji") | trim -%}
+{%- set data_zalozenia = m.w(dane, "Dane teczki", "Data założenia") | trim -%}
+{%- set osoba_rejestrujaca = m.w(dane, "Dane teczki", "Osoba rejestrująca") | trim -%}
+{%- set firma = m.w(dane, "Kogo dotyczy", "Firma") | trim -%}
+{%- set instytut = m.w(dane, "Kogo dotyczy", "Instytut") | trim -%}
+{%- set kierunek = m.w(dane, "Kogo dotyczy", "Kierunek") | trim -%}
+{%- set student = m.w(dane, "Kogo dotyczy", "Student(ka)") | trim -%}
+{%- set album = m.w(dane, "Kogo dotyczy", "Numer albumu") | trim -%}
+{%- set wydzial = m.wm(dane, "Kogo dotyczy", "Wydział", {"1": "Wydział 1", "2": "Wydział 2"}, "……") -%}
+{%- set adres_zamieszkania = m.w(dane, "Dane adresowe", "Adres zamieszkania") | trim -%}
+{%- set email = m.w(dane, "Dane adresowe", "Email") | trim -%}
+{%- set formularz_dokumentu = m.w(dane, "Podobieg", "Formularz dokumentu") | trim -%}
+{%- set podobieg_doreczenia = m.w(dane, "Podobieg", "Podobieg doręczenia zawiadomienia") | trim -%}
+{%- set rocznik = m.w(dane, "Systemowe", "Bieżący rok") | trim -%}
+{%- set prefix = m.w(dane, "Systemowe", "prefix numeru teczki") | trim -%}
+{%- set srodek = m.w(dane, "Systemowe", "środek numeru teczki") | trim -%}
+{%- set kolejny_nr = m.w(dane, "Systemowe", "kolejny nr w teczce") | trim -%}
+{%- set nowy_dokument = m.w(dane, "Systemowe", "Nowy dokument") | trim -%}
+{%- set mapa_dzialow = {"0": "……", "1": "DZ1", "2": "DZ2", "3": "DZ3"} -%}
+{%- set dzial_kod = m.w1(dane, "Dział") | trim -%}
+{%- set dzial = (mapa_dzialow.get(dzial_kod, dzial_kod) if dzial_kod else "……") -%}
+{%- set zawartosc = dane.get("Zawartość teczki") or [] -%}
+{%- set kat_sufiks = (kategoria_arch[1:] | trim) if kategoria_arch else '' -%}
+{%- set okres_lat = kat_sufiks if kat_sufiks.isdigit() else '' -%}
+
+{%- set nr_zlozony = (prefix ~ srodek ~ "/" ~ kolejny_nr) if (prefix or srodek or kolejny_nr) else '' -%}
+{%- set nr_teczki_pelny = nr_teczki or nr_zlozony or "……" -%}
+{%- set znak = nr_teczki_pelny -%}
+{%- set podtytul = ("Spis zawartości akt · " ~ opis_sprawy) if opis_sprawy else "Spis zawartości akt" -%}
+{%- set nr_dokumentu = ("Teczka nr " ~ nr_teczki_pelny ~ (", rok " ~ rocznik if rocznik else '')) -%}
+{%- set dane_identyfikacyjne = [
+     ("Dane teczki", "JRWA", "JRWA"),
+     ("Dane teczki", "Symbol wg JRWA", "Symbol wg JRWA"),
+     ("Dane teczki", "Kategoria archiwizacji", "Kategoria archiwizacji"),
+     ("Dane teczki", "Data założenia", "Data założenia"),
+     ("Dane teczki", "Osoba rejestrująca", "Osoba rejestrująca")] -%}
+
+{%- set rodo_cel = "prowadzenie i przechowywanie akt sprawy, zapewnienie dostępu do dokumentacji uprawnionym organom oraz przekazanie materiałów archiwalnych do archiwum Uczelni" -%}
+{%- set rodo_podstawa = "art. 6 ust. 1 lit. c i e RODO w związku z ustawą z dnia 14 lipca 1983 r. o narodowym zasobie archiwalnym i archiwach oraz instrukcją kancelaryjną i jednolitym rzeczowym wykazem akt obowiązującymi w Uczelni" -%}
+
+{% block tresc_karty %}
+{{ m.sekcja("Identyfikacja teczki") }}
+{{ m.tabela(["Element", "Wartość"], [
+  ["Numer teczki", nr_teczki_pelny],
+  ["Krótki opis sprawy", opis_sprawy or "……"],
+  ["Kategoria spraw", kategoria_spraw or "……"],
+  ["Komórka organizacyjna (Dział)", dzial],
+  ["Rok prowadzenia teczki", rocznik or "……"],
+  ["Osoba rejestrująca teczkę", osoba_rejestrujaca or "……"],
+  ["Termin realizacji sprawy", termin_realizacji or "……"],
+  ["Terminarz", terminarz or "……"],
+], "kompaktowa") }}
+
+{{ m.sekcja("Kategoria archiwalna i okres przechowywania") }}
+<p>Kategorię archiwalną ustala się na podstawie jednolitego rzeczowego wykazu akt (JRWA) obowiązującego w Uczelni: JRWA <span class="wypelnienie">{{ jrwa or "……" }}</span>, symbol <span class="wypelnienie">{{ symbol_jrwa or "……" }}</span>, kategoria <strong>{{ kategoria_arch or "……" }}</strong>.</p>
+<p>{% if (kategoria_arch[:1] | upper) == 'A' %}Dokumentacja kategorii A ma wartość historyczną i stanowi materiał archiwalny – przechowuje się ją wieczyście, a po upływie okresu prowadzenia sprawy przekazuje do archiwum Uczelni.{% elif (kategoria_arch[:1] | upper) == 'B' %}Dokumentacja kategorii B jest przechowywana przez okres wskazany w JRWA{% if okres_lat %}, wynoszący <strong>{{ okres_lat }}</strong> lat{% else %}, wynoszący {{ m.linia('3em') }} lat{% endif %}, liczony od końca roku kalendarzowego, w którym sprawę ostatecznie załatwiono.{% else %}Okres przechowywania dokumentacji ustala się zgodnie z JRWA – {{ m.linia('4em') }}.{% endif %}</p>
+<p>Po upływie okresu przechowywania dokumentacja podlega brakowaniu na zasadach określonych w instrukcji kancelaryjnej Uczelni, z zastrzeżeniem dokumentacji kategorii A, która nie podlega brakowaniu.</p>
+
+{{ m.sekcja("Kogo dotyczy sprawa") }}
+{{ m.tabela(["Element", "Wartość"], [
+  ["Student(ka)", student or "……"],
+  ["Numer albumu", album or "……"],
+  ["Wydział", wydzial],
+  ["Instytut", instytut or "……"],
+  ["Kierunek", kierunek or "……"],
+  ["Firma / podmiot zewnętrzny", firma or "……"],
+  ["Adres zamieszkania", adres_zamieszkania or "……"],
+  ["Adres poczty elektronicznej", email or "……"],
+], "kompaktowa") }}
+
+{{ m.sekcja("Spis zawartości akt") }}
+<table class="tabela">
+  <thead><tr><th>Lp.</th><th>Data dokumentu</th><th>Znak sprawy</th><th>Opis dokumentu</th><th>Liczba kart</th></tr></thead>
+  <tbody>
+  {%- for dokument in zawartosc %}
+    <tr><td>{{ loop.index }}</td><td>……</td><td>……</td><td>{{ dokument }}</td><td>……</td></tr>
+  {%- else %}
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  {%- endfor %}
+  </tbody>
+  <tfoot>
+    <tr><td colspan="3">Razem pozycji w spisie: {{ zawartosc | length }}</td><td>Liczba kart ogółem</td><td>……</td></tr>
+  </tfoot>
+</table>
+<p class="drobny">Kolumnę „Data dokumentu”, „Znak sprawy” oraz „Liczba kart” wypełnia się przy opisie każdego dokumentu wchodzącego do teczki; kolejne dokumenty rejestruje się pod numerem {{ kolejny_nr or "……" }} i następnymi.</p>
+
+{{ m.sekcja("Obieg i doręczanie dokumentów w sprawie") }}
+<p>Dokumenty w sprawie prowadzone są w formie elektronicznej – formularz dokumentu: <span class="wypelnienie">{{ formularz_dokumentu or "……" }}</span>. Zawiadomienia w sprawie doręcza się w trybie: <span class="wypelnienie">{{ podobieg_doreczenia or "……" }}</span>.{% if nowy_dokument %} Ostatnim zarejestrowanym dokumentem w teczce jest: {{ nowy_dokument }}.{% endif %}</p>
+{% endblock %}
+
+{% block podsumowanie %}
+{{ m.sekcja("Podsumowanie zawartości") }}
+{{ m.tabela(["Pozycja", "Wartość"], [
+  ["Liczba pozycji w spisie zawartości", zawartosc | length],
+  ["Kategoria archiwalna teczki", kategoria_arch or "……"],
+  ["Symbol JRWA", symbol_jrwa or "……"],
+  ["Data założenia teczki", data_zalozenia or "……"],
+  ["Termin przekazania do archiwum", "……"],
+]) }}
+<p>Teczkę prowadzi się do dnia ostatecznego załatwienia sprawy, a następnie przekazuje do archiwum zakładowego Uczelni wraz z niniejszą metryką. Spis zawartości akt zamyka się po upływie roku kalendarzowego, w którym sprawa została załatwiona.</p>
+{% endblock %}
+
+{% block uwagi %}
+<p class="drobny">Metryka teczki jest dokumentem wewnętrznym Uczelni; stanowi podstawę opisu teczki w archiwum zakładowym oraz kontroli kompletności akt sprawy.</p>
+{% endblock %}
+
+{% block adnotacje %}
+{{ m.adnotacje([
+  ("Data założenia teczki", data_zalozenia or ""),
+  ("Osoba rejestrująca teczkę", osoba_rejestrujaca or ""),
+  ("Prowadzący sprawę", osoba_rejestrujaca or ""),
+  ("Data przekazania teczki do archiwum", ""),
+]) }}
+{% endblock %}
+
+{% block podpisy %}
+{{ m.podpisy([("Prowadzący sprawę", osoba_rejestrujaca, data_zalozenia), ("Archiwista", "", "")]) }}
+<p class="pieczec">(podpis osoby prowadzącej sprawę · podpis pracownika archiwum zakładowego)</p>
+{% endblock %}

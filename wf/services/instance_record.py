@@ -34,10 +34,10 @@ from wf.services import instance_access, instance_metadata
 from wf.services.form_permissions import filter_form_for_step, has_x_permissions
 from wf.services.process_service import (
     ProcessService,
-    _bpmn_files,
-    _form_entry,
-    _try_parse_json,
+    bpmn_files,
+    form_entry,
     render_form_json,
+    try_parse_json,
 )
 
 _ELEMENTS = ('startEvent', 'userTask', 'manualTask', 'task')
@@ -65,7 +65,7 @@ def _start_step(service: ProcessService, version) -> tuple[str | None, str | Non
     task_id = start.get('task_id') or start.get('bpmn_task_id')
     if not task_id:
         return None, None
-    return start_event_name(_bpmn_files(version).values(), task_id) or task_id, task_id
+    return start_event_name(bpmn_files(version).values(), task_id) or task_id, task_id
 
 
 def _resolve(schema: Mapping[str, Any], node: Any) -> Any:
@@ -110,14 +110,14 @@ def record_form(service: ProcessService, instance: ProcessInstance, data: Mappin
     if not step:
         return None, {}, {}
     element_ids = [start_id] if step == start_name and start_id else []
-    element_ids += [e for e in element_ids_by_name(_bpmn_files(version).values(), step) if e not in element_ids]
+    element_ids += [e for e in element_ids_by_name(bpmn_files(version).values(), step) if e not in element_ids]
     for element_id in element_ids:
-        schema_entry = _form_entry(spec['forms'], spec['form_files'], element_id, 'schema')
+        schema_entry = form_entry(spec['forms'], spec['form_files'], element_id, 'schema')
         if schema_entry is None:
             continue
-        ui_entry = _form_entry(spec['uischemas'], spec['form_files'], element_id, 'ui')
-        schema_obj = _try_parse_json(schema_entry)
-        ui_obj = _try_parse_json(ui_entry) if ui_entry is not None else {}
+        ui_entry = form_entry(spec['uischemas'], spec['form_files'], element_id, 'ui')
+        schema_obj = try_parse_json(schema_entry)
+        ui_obj = try_parse_json(ui_entry) if ui_entry is not None else {}
         if schema_obj is None:  # szablon Jinja - najpierw renderowanie danymi
             schema_obj = render_form_json(schema_entry, data)
             ui_obj = render_form_json(ui_entry, data) if ui_entry is not None else {}

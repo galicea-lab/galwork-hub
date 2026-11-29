@@ -1,44 +1,22 @@
 {
   "title": "Wdrożenie obiegów",
-  "description": "2026-11-17: decyzja o wdrożeniu obiegów w trybie testowym, pomocniczym albo produkcyjnym (galwork-hub wf/services/rollouts.py)",
+  "description": "wdrożenie obiegów (tryb testowy, pomocniczy, produkcyjny) albo zakończenie wdrożenia na podstawie aktu z repozytorium regulacji (galwork-hub wf/services/rollouts.py)",
   "type": "object",
   "required": [
-    "Tytuł",
+    "dokument_id",
     "Działanie",
     "Obiegi",
     "Od"
   ],
   "properties": {
-    "Tytuł": {
+    "dokument_id": {
       "type": "string",
-      "title": "Tytuł decyzji",
+      "title": "Akt wdrożeniowy",
+      "description": "Akt zarejestrowany w repozytorium regulacji (zarządzenie, uchwała, decyzja), który wprowadza albo kończy wdrożenie. Akt przygotowuje się i rejestruje osobno - jak każdy inny akt.",
       "x-permissions": {
         "Wniosek o wdrożenie": "editable",
         "Konsultacje z IOD": "readonly",
-        "Decyzja": "readonly",
-        "Archiwum": "readonly",
-        "Odrzucone": "readonly"
-      }
-    },
-    "Nr decyzji": {
-      "type": "string",
-      "title": "Nr decyzji",
-      "x-permissions": {
-        "Wniosek o wdrożenie": "editable",
-        "Konsultacje z IOD": "readonly",
-        "Decyzja": "editable",
-        "Archiwum": "readonly",
-        "Odrzucone": "readonly"
-      }
-    },
-    "Typ dokumentu": {
-      "type": "string",
-      "title": "Typ dokumentu",
-      "default": "Decyzja wdrożeniowa",
-      "x-permissions": {
-        "Wniosek o wdrożenie": "editable",
-        "Konsultacje z IOD": "readonly",
-        "Decyzja": "readonly",
+        "Zatwierdzenie wdrożenia": "readonly",
         "Archiwum": "readonly",
         "Odrzucone": "readonly"
       }
@@ -60,7 +38,7 @@
       "x-permissions": {
         "Wniosek o wdrożenie": "editable",
         "Konsultacje z IOD": "readonly",
-        "Decyzja": "readonly",
+        "Zatwierdzenie wdrożenia": "readonly",
         "Archiwum": "readonly",
         "Odrzucone": "readonly"
       }
@@ -76,7 +54,7 @@
       "x-permissions": {
         "Wniosek o wdrożenie": "editable",
         "Konsultacje z IOD": "readonly",
-        "Decyzja": "readonly",
+        "Zatwierdzenie wdrożenia": "readonly",
         "Archiwum": "readonly",
         "Odrzucone": "readonly"
       }
@@ -101,7 +79,7 @@
       "x-permissions": {
         "Wniosek o wdrożenie": "editable",
         "Konsultacje z IOD": "readonly",
-        "Decyzja": "readonly",
+        "Zatwierdzenie wdrożenia": "readonly",
         "Archiwum": "readonly",
         "Odrzucone": "readonly"
       }
@@ -116,7 +94,7 @@
       "x-permissions": {
         "Wniosek o wdrożenie": "editable",
         "Konsultacje z IOD": "readonly",
-        "Decyzja": "readonly",
+        "Zatwierdzenie wdrożenia": "readonly",
         "Archiwum": "readonly",
         "Odrzucone": "readonly"
       }
@@ -128,7 +106,7 @@
       "x-permissions": {
         "Wniosek o wdrożenie": "editable",
         "Konsultacje z IOD": "readonly",
-        "Decyzja": "readonly",
+        "Zatwierdzenie wdrożenia": "readonly",
         "Archiwum": "readonly",
         "Odrzucone": "readonly"
       }
@@ -141,7 +119,7 @@
       "x-permissions": {
         "Wniosek o wdrożenie": "editable",
         "Konsultacje z IOD": "readonly",
-        "Decyzja": "readonly",
+        "Zatwierdzenie wdrożenia": "readonly",
         "Archiwum": "readonly",
         "Odrzucone": "readonly"
       }
@@ -153,7 +131,7 @@
       "x-permissions": {
         "Wniosek o wdrożenie": "editable",
         "Konsultacje z IOD": "readonly",
-        "Decyzja": "readonly",
+        "Zatwierdzenie wdrożenia": "readonly",
         "Archiwum": "readonly",
         "Odrzucone": "readonly"
       }
@@ -165,7 +143,7 @@
       "x-permissions": {
         "Wniosek o wdrożenie": "editable",
         "Konsultacje z IOD": "readonly",
-        "Decyzja": "readonly",
+        "Zatwierdzenie wdrożenia": "readonly",
         "Archiwum": "readonly",
         "Odrzucone": "readonly"
       }
@@ -176,7 +154,7 @@
       "x-permissions": {
         "Wniosek o wdrożenie": "editable",
         "Konsultacje z IOD": "readonly",
-        "Decyzja": "readonly",
+        "Zatwierdzenie wdrożenia": "readonly",
         "Archiwum": "readonly",
         "Odrzucone": "readonly"
       }
@@ -187,18 +165,18 @@
       "x-permissions": {
         "Wniosek o wdrożenie": "none",
         "Konsultacje z IOD": "editable",
-        "Decyzja": "readonly",
+        "Zatwierdzenie wdrożenia": "readonly",
         "Archiwum": "readonly",
         "Odrzucone": "readonly"
       }
     },
     "Uwagi do decyzji": {
       "type": "string",
-      "title": "Uwagi do decyzji",
+      "title": "Uwagi pełnomocnika",
       "x-permissions": {
         "Wniosek o wdrożenie": "none",
         "Konsultacje z IOD": "none",
-        "Decyzja": "editable",
+        "Zatwierdzenie wdrożenia": "editable",
         "Archiwum": "readonly",
         "Odrzucone": "readonly"
       }
