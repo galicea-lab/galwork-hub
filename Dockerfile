@@ -3,7 +3,11 @@
 # Baza danych NIE jest częścią tego obrazu - łączymy się do istniejącego
 # PostgreSQL (zob. DATABASE_URL w .env / docker-compose.yml).
 
-FROM python:3.12-slim AS builder
+FROM python:3.14-slim AS builder
+
+# 2026-11-30: etap builder nie trafia do obrazu - aktualizacja apt jest tu zbędna.
+RUN pip install --no-cache-dir --upgrade pip
+
 
 WORKDIR /app
 
@@ -21,21 +25,32 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 
-FROM python:3.12-slim AS runtime
+FROM python:3.14-slim AS runtime
 
-# libpq5/libxml2/libxslt1.1 - biblioteki runtime (bez -dev) dla psycopg2/lxml.
+# 2026-11-30: minimalny zestaw pakietów systemowych (mniej podatności w trivy):
+# - lxml, xmlsec i psycopg[binary] mają własne biblioteki w kołach (wheel),
+#   więc libxml2/libxslt1.1/libpq5 z Debiana są zbędne,
+# - curl usunięty - HEALTHCHECK używa Pythona,
+# - apt-get upgrade zostaje: wciąga poprawki Debiana, gdy się pojawią.
 # 2026-11-15: git - commit zmian plików obiegów zapisanych z areny
 # (wf/services/process_files.py), gdy katalog obiegów jest repozytorium.
 # 2026-11-16: libpango/libharfbuzz - WeasyPrint (wydruki PDF), fonty z polskimi
 # znakami dla szablonów druków (Liberation Serif zamiast Times New Roman, DejaVu).
-RUN apt-get update && apt-get install -y --no-install-recommends \
-      libpq5 libxml2 libxslt1.1 curl git \
+RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends \
+      git \
       libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libharfbuzz-subset0 \
       fonts-dejavu-core fonts-liberation2 \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 1000 galwork
+    && useradd --create-home --uid 1000 galwork \
+    # 2026-11-30: pip nie jest potrzebny w działającym obrazie, a ma w sobie
+    # (pip/_vendor) stare urllib3/msgpack zgłaszane przez trivy.
+    && python -m pip uninstall -y pip \
+    && rm -rf /root/.cache
 
 COPY --from=builder /opt/venv /opt/venv
+# 2026-11-30: pip z venv - j.w.
+RUN rm -rf /opt/venv/lib/python3.14/site-packages/pip /opt/venv/lib/python3.14/site-packages/pip-*.dist-info /opt/venv/bin/pip*
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
@@ -62,7 +77,7 @@ USER galwork
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD curl -fsS http://localhost:8000/health || exit 1
+  CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"]
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 

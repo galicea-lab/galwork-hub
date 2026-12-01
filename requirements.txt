@@ -26,11 +26,12 @@ pycparser
 pydantic
 pydantic-settings
 pydantic_core
-PyJWT==2.10.1
+# 2026-11-30: minimalne wersje z poprawkami CVE (trivy) - zamiast sztywnych przypięć.
+PyJWT>=2.15.0
 PyMySQL
 psycopg[binary]
-python-dotenv==1.1.1
-python-multipart==0.0.20
+python-dotenv>=1.2.2
+python-multipart>=0.0.31
 requests
 requests-pkcs12
 six>=1.16

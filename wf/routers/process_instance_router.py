@@ -34,6 +34,8 @@ from wf.schemas.wf_schemas import (
     ProcessInstanceCreate,
     ProcessInstanceRead,
     ProcessInstanceRecordRead,
+    RecordSaveRequest,
+    RecordSaveResult,
     ProcessInstanceStatus,
 )
 from wf.services import instance_access, instance_record, rollouts
@@ -235,6 +237,31 @@ def get_process_instance_record(instance_id: UUID,
     except FormRenderError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (ProcessServiceError, PrintError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+# 2026-11-30: zapis karty kartoteki - tryb edycji (wf/services/instance_record.py::save_record).
+@router.post("/{instance_id}/record", response_model=RecordSaveResult)
+def save_process_instance_record(instance_id: UUID, payload: RecordSaveRequest,
+                                 db: Session = Depends(get_db),
+                                 current_user: CurrentUser = Depends(get_current_wf_user)):
+    from wf.services.process_service import FormRenderError, InvalidTaskDataError, NotAuthorizedError
+    instance = _get_instance_or_404(db, instance_id, current_user)
+    try:
+        return instance_record.save_record(get_service(), db, instance, current_user, payload.data,
+                                           payload.action, payload.expected_lock_version,
+                                           payload.expected_task_id)
+    except instance_record.RecordError as exc:
+        db.rollback()
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+    except NotAuthorizedError as exc:
+        db.rollback()
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except (InvalidTaskDataError, FormRenderError) as exc:
+        db.rollback()
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ProcessServiceError as exc:
+        db.rollback()
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 

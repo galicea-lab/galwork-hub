@@ -114,6 +114,23 @@ class UserDirectoryApiTest(ApiTestCase):
         labels = [item['label'] for item in response.json()]
         self.assertEqual(labels, ['Anna Kowalska'])
 
+    # 2026-11-30: etykieta zapisanej wartości (ponowne otwarcie formularza)
+    def test_value_lookup_user_group_and_inactive(self):
+        from wf.models import OrgUnit
+        anna = next(u for u in self.client.get('/v1/wf/users', params={'q': 'anna'}).json())
+        self.assertEqual(self.client.get('/v1/wf/users', params={'value': anna['value']}).json(),
+                         [{'value': anna['value'], 'label': 'Anna Kowalska'}])
+        unit = self.db.query(OrgUnit).filter_by(code='dziekanat').one()
+        self.assertEqual(self.client.get('/v1/wf/users', params={'value': f'group:{unit.id}'}).json(),
+                         [{'value': f'group:{unit.id}', 'label': 'Grupa: Dziekanat'}])
+        old = self.create_user(email='stary@example.com', name='Były pracownik', keycloak_sub='sub-3')
+        old.is_active = False
+        self.db.commit()
+        self.assertEqual(self.client.get('/v1/wf/users', params={'value': f'user:{old.id}'}).json(),
+                         [{'value': f'user:{old.id}', 'label': 'Były pracownik'}])
+        for unknown in ('user:999999', 'group:nie-uuid', 'cokolwiek'):
+            self.assertEqual(self.client.get('/v1/wf/users', params={'value': unknown}).json(), [])
+
 
 # BEGIN 2026-11-13
 class _FakeErpNext:
@@ -169,6 +186,15 @@ class ErpNextDictionaryTest(ApiTestCase):
             {'value': 'ACME', 'label': 'ACME sp. z o.o. (dostawca, odbiorca)'},
             {'value': 'UM', 'label': 'Urząd Miasta (odbiorca)'},
         ])
+
+    # 2026-11-30: `value` - jedna opcja dla zapisanej wartości słownika ERPNext
+    def test_value_lookup_returns_single_option(self):
+        fake = _FakeErpNext({'Supplier': [{'name': 'ACME', 'supplier_name': 'ACME'},
+                                          {'name': 'BETA', 'supplier_name': 'Beta'}]})
+        response = self._get(fake, {'value': 'BETA'})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), [{'value': 'BETA', 'label': 'Beta (dostawca)'}])
+        self.assertEqual(self._get(fake, {'value': 'BRAK'}).json(), [])
 
     def test_query_filters_by_label(self):
         fake = _FakeErpNext({'Supplier': [{'name': 'ACME', 'supplier_name': 'ACME'},

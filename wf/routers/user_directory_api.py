@@ -34,6 +34,9 @@ router = APIRouter(prefix="/users", tags=["users"])
 def list_user_options(
     q: str | None = Query(default=None, max_length=200),
     limit: int = Query(default=50, ge=1, le=500),
+    # 2026-11-30: opcja dla zapisanej wartości (`user:<id>` / `group:<uuid>`) -
+    # etykieta pola przy ponownym otwarciu formularza; także konto nieaktywne.
+    value: str | None = Query(default=None, max_length=64),
     db: Session = Depends(get_db),
     # 2026-11-25: katalog osób (imiona, e-maile) tylko dla pracowników
     current_user: CurrentUser = Depends(require_staff),
@@ -41,6 +44,8 @@ def list_user_options(
     """`GET /v1/wf/users?q=...` - opcje dla pól "Osoba lub grupa" (łączy
     konta użytkowników i jednostki/grupy organizacyjne; `limit` jest
     stosowany do każdej z tabel osobno, a potem do wyniku łącznego)."""
+    if value is not None:
+        return _option_for_value(db, value)
     options: list[OptionRead] = []
 
     user_stmt = select(User).where(User.is_active.is_(True))
@@ -59,3 +64,21 @@ def list_user_options(
         options.append(OptionRead(value=f"group:{org_unit.id}", label=f"Grupa: {org_unit.name}"))
 
     return options[:limit]
+
+
+# 2026-11-30: jedna opcja dla zapisanej wartości pola "Osoba lub grupa".
+def _option_for_value(db: Session, value: str) -> list[OptionRead]:
+    import uuid
+    kind, _, raw = value.partition(':')
+    if kind == 'user' and raw.isdigit():
+        user = db.get(User, int(raw))
+        if user is not None:
+            return [OptionRead(value=value, label=user.name or user.email)]
+    elif kind == 'group':
+        try:
+            unit = db.get(OrgUnit, uuid.UUID(raw))
+        except ValueError:
+            unit = None
+        if unit is not None:
+            return [OptionRead(value=value, label=f"Grupa: {unit.name}")]
+    return []

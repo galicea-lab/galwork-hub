@@ -648,11 +648,21 @@ def available_externally(slug: str, extra: frozenset[str] = frozenset()) -> bool
     return slug in EXTERNAL_FRAPPE or slug in EXTERNAL_INTERNAL
 
 
+VALUE_LOOKUP_LIMIT = 500  # 2026-11-30: limit listy przy szukaniu etykiety po wartości
+
+
 def list_options(db: Session, slug: str, q: str | None = None, limit: int = 50,
                  params: dict[str, str] | None = None, value: str | None = None) -> list[OptionRead]:
     """Opcje {value, label} dla jednego pola `AsyncSelectWidget`/
     `TreeSelectWidget` (`ui:options.endpoint` = `/v1/wf/dictionaries/{slug}`
     w `*-uischema.json`)."""
+    # 2026-11-30: `value` - opcja dla zapisanej wartości we wszystkich rodzajach
+    # słowników (widget pokazuje etykietę zamiast identyfikatora przy ponownym
+    # otwarciu formularza). Rejestry szukają po id wpisu; pozostałe słowniki -
+    # pełna lista (do VALUE_LOOKUP_LIMIT) przefiltrowana po wartości.
+    if value is not None and _register_dictionary(db, slug) is None:
+        options = list_options(db, slug, None, VALUE_LOOKUP_LIMIT, params)
+        return [option for option in options if str(option.value) == value][:1]
     if slug in TABLE_DICTIONARIES:
         return _table_options(db, TABLE_DICTIONARIES[slug], q, limit)
     if slug in CONTACT_ADDRESS_DICTIONARIES:

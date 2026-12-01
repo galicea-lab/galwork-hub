@@ -42,6 +42,7 @@ from wf.dependencies import get_current_wf_user
 from wf.models import (Document, DocumentVersion, HumanTask, HumanTaskCandidate, ProcessInstance, ProcessModel,
                        ProcessModelVersion)
 from wf.schemas.wf_schemas import (
+    TaskOutcomeRead,
     CurrentUser,
     DocumentRead,
     HumanTaskRead,
@@ -103,7 +104,8 @@ def _task_documents(db: Session, task: HumanTask) -> list[DocumentRead]:
 # 2026-11-25: zapytanie skrzynki zadań wspólne dla listy i podsumowania
 def _my_tasks_stmt(current_user: CurrentUser, *, only_claimed: bool = False, overdue: bool = False,
                    process_model_keys: list[str] | None = None,
-                   process_instance_id: UUID | None = None):
+                   process_instance_id: UUID | None = None,
+                   include_register_edit: bool = False):
     acting_ids = current_user.acting_user_ids
     # 2026-11-28: ten sam zestaw co uprawnienia (CurrentUser.principals)
     principals = tuple(current_user.principals) or ('',)
@@ -134,6 +136,14 @@ def _my_tasks_stmt(current_user: CurrentUser, *, only_claimed: bool = False, ove
     # 2026-11-28: „moje zadania w tej sprawie” - karta obiektu rejestru
     if process_instance_id is not None:
         stmt = stmt.where(HumanTask.process_instance_id == process_instance_id)
+    # 2026-11-30: zadanie kroku edycji kartoteki (`galwork.edit_step` ==
+    # `record_step`) to uprawnienie do edycji wpisu, nie praca - edycja jest
+    # w karcie (POST /process-instances/{id}/record), więc skrzynka go nie pokazuje.
+    if not include_register_edit:
+        edit_step = ProcessModelVersion.spec_json['galwork']['edit_step'].as_string()
+        record_step = ProcessModelVersion.spec_json['galwork']['record_step'].as_string()
+        stmt = stmt.where(~HumanTask.process_instance.has(ProcessInstance.version.has(and_(
+            edit_step == HumanTask.name, record_step == HumanTask.name))))
     return stmt
 
 
@@ -234,6 +244,23 @@ def get_task(task_id: UUID,
     except ProcessServiceError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return task
+
+
+# 2026-11-30: „co się stało” po wykonaniu zadania - dla widzących sprawę
+# i dla osoby, która zadanie wykonała (np. przekazała sprawę poza swój wgląd).
+@router.get("/{task_id}/outcome", response_model=TaskOutcomeRead)
+def get_task_outcome(task_id: UUID,
+                     db: Session = Depends(get_db),
+                     current_user: CurrentUser = Depends(get_current_wf_user)):
+    from wf.services import task_outcome
+    from wf.services.instance_access import can_view
+    task = _get_task_or_404(db, task_id)
+    if task.status != HumanTaskStatus.COMPLETED:
+        raise HTTPException(status_code=409, detail="Zadanie nie zostało jeszcze wykonane")
+    completed_by_me = task.completed_by_id in (current_user.acting_user_ids or ())
+    if not completed_by_me and not can_view(task.process_instance, current_user):
+        raise HTTPException(status_code=403, detail="Brak dostępu do tej sprawy")
+    return task_outcome.outcome(db, get_service(), task)
 
 
 @router.get("/{task_id}/form", response_model=TaskFormRead)

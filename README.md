@@ -2,7 +2,7 @@
 
 One API for many applications - central hub
 
-**Wersja v0.1.5**
+**Wersja v0.1.7**
 
 Serwis (hub integracyjny) łączący różne systemy przedsiębiorstwa/uczelni w
 jedno API REST (FastAPI). Zamiast każdej aplikacji frontendowej integrującej

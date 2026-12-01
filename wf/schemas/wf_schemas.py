@@ -198,6 +198,9 @@ class EventType(StrEnum):
     ROLLOUT_VERSION_PUBLISHED = "rollout_version_published"
     # 2026-11-17:  link do dyskusji w komunikatorze (wf/services/discussions.py)
     DISCUSSION_LINKED = "discussion_linked"
+    # 2026-11-30: zapis karty kartoteki (wf/services/instance_record.py::save_record) -
+    # lista zmienionych pól zamiast pełnej kopii formularza.
+    RECORD_UPDATED = "record_updated"
     # 2026-11-13: kroki systemowe (serviceTask z `handler`)
     SERVICE_TASK_COMPLETED = "service_task_completed"
     SERVICE_TASK_FAILED = "service_task_failed"
@@ -1306,6 +1309,67 @@ class PrintOptionList(BaseModel):
     items: list[PrintOptionRead]
 
 
+# 2026-11-30: skutek wykonania zadania - GET /v1/wf/tasks/{id}/outcome (wf/services/task_outcome.py).
+class TaskOutcomeStep(BaseModel):
+    name: str
+    assigned: list[str] = Field(default_factory=list)
+
+
+class TaskOutcomeChild(BaseModel):
+    title: str
+    process_model_key: str
+    instance_id: UUID | None = None
+
+
+class TaskOutcomeFailure(BaseModel):
+    process_model_key: str
+    error: str = ''
+
+
+class TaskOutcomeRead(BaseModel):
+    task_id: UUID
+    task_name: str
+    process_instance_id: UUID
+    instance_title: str
+    instance_status: ProcessInstanceStatus
+    decision: str | None = None
+    finished: bool = False
+    waiting_system: bool = False
+    next_steps: list[TaskOutcomeStep] = Field(default_factory=list)
+    started: list[TaskOutcomeChild] = Field(default_factory=list)
+    failed: list[TaskOutcomeFailure] = Field(default_factory=list)
+    summary: str                            # gotowe zdanie do komunikatu
+
+
+# 2026-11-30: zmiana wpisu kartoteki (zdarzenie `record_updated`) i akcje trybu edycji.
+class RecordChangeRead(BaseModel):
+    at: datetime
+    by: str | None = None
+    action: str | None = None               # np. „Zapisz zmiany”, „Wycofaj z rejestru”
+    fields: list[str] = Field(default_factory=list)   # etykiety zmienionych pól
+
+
+class RecordActionRead(BaseModel):
+    value: str                              # wartość `chosen_path` (`__default__` = ścieżka domyślna)
+    label: str
+    is_default: bool = False
+
+
+class RecordSaveRequest(InputModel):
+    data: JsonDict = Field(default_factory=dict)
+    action: str | None = None               # brak = ścieżka domyślna („Zapisz zmiany”)
+    expected_lock_version: int | None = None
+    # zadanie edycji, przy którym wczytano kartę - inne = ktoś zapisał w międzyczasie
+    # (zapis kartoteki nie zmienia wiersza sprawy, więc `lock_version` tego nie wykryje)
+    expected_task_id: UUID | None = None
+
+
+class RecordSaveResult(BaseModel):
+    result: str                             # saved | unchanged | action
+    action: str | None = None
+    fields: list[str] = Field(default_factory=list)
+
+
 # 2026-11-22 (H4): karta obiektu - GET /process-instances/{id}/record
 class ProcessInstanceRecordRead(BaseModel):
     instance_id: UUID
@@ -1321,6 +1385,17 @@ class ProcessInstanceRecordRead(BaseModel):
     edit_task_id: UUID | None = None        # zadanie `galwork.edit_step` dla użytkownika
     edit_task_name: str | None = None
     prints: list[PrintOptionRead] = Field(default_factory=list)
+    # 2026-11-30: stan wpisu, ostatnia zmiana, historia i tryb edycji karty
+    # kartoteki (`galwork.edit_step` == `record_step`) - wf/services/instance_record.py.
+    state: str | None = None                # np. „Aktywny wpis”, „Przegląd wpisu”, „Wycofany z rejestru”
+    lock_version: int | None = None
+    is_register: bool = False               # kartoteka: edycja w karcie zamiast zadania
+    last_change: RecordChangeRead | None = None
+    history: list[RecordChangeRead] = Field(default_factory=list)
+    edit_actions: list[RecordActionRead] = Field(default_factory=list)
+    edit_schema: JsonDict = Field(default_factory=dict)   # formularz kroku edycji (edytowalny)
+    edit_ui_schema: JsonDict = Field(default_factory=dict)
+    edit_data: JsonDict = Field(default_factory=dict)
 
 
 class PrintArchiveRequest(InputModel):

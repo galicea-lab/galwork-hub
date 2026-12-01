@@ -128,5 +128,121 @@ class InstanceRecordTest(ApiTestCase):
         self.assertIn('galwork.record_step', bad.text)
 
 
+
+# -BEGIN 2026-11-30: kartoteka - tryb edycji w karcie (POST /record), stan i historia
+REGISTER_BPMN = f'''<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions {NS} xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:flowable="http://flowable.org/bpmn" id="d" targetNamespace="x">
+  <bpmn:process id="Process_Rejestr" isExecutable="true">
+    <bpmn:startEvent id="s" name="Start">{_props('karta')}</bpmn:startEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="s" targetRef="t" />
+    <bpmn:userTask id="t" name="Rejestr" flowable:candidateGroups="rej">{_props('karta')}</bpmn:userTask>
+    <bpmn:sequenceFlow id="f2" sourceRef="t" targetRef="gw" />
+    <bpmn:exclusiveGateway id="gw" default="Flow_Zapisz" />
+    <bpmn:sequenceFlow id="Flow_Zapisz" name="Zapisz zmiany" sourceRef="gw" targetRef="t" />
+    <bpmn:sequenceFlow id="Flow_Wycofaj" name="Wycofaj z rejestru" sourceRef="gw" targetRef="e">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">chosen_path == 'Flow_Wycofaj'</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:endEvent id="e" />
+  </bpmn:process>
+</bpmn:definitions>'''
+
+
+class RegisterRecordEditTest(InstanceRecordTest):
+
+    def prepare(self) -> None:
+        super().prepare()
+        self.publish('rejestr', 'Process_Rejestr', REGISTER_BPMN,
+                     galwork={'record_step': 'Rejestr', 'edit_step': 'Rejestr'}, forms=True)
+
+    def save(self, instance: str, data: dict, action: str | None = None, status: int = 200, **extra) -> dict:
+        response = self.client.post(f'/v1/wf/process-instances/{instance}/record',
+                                    json={'data': data, 'action': action, **extra})
+        self.assertEqual(response.status_code, status, response.text)
+        return response.json()
+
+    def open_tasks(self, instance: str) -> list[HumanTask]:
+        self.db.expire_all()
+        return [t for t in self.db.query(HumanTask).all()
+                if str(t.process_instance_id) == instance and t.status.value in ('open', 'claimed')]
+
+    def test_register_card_state_actions_and_edit_form(self):
+        self.act('autor')
+        instance = self.start('rejestr', {'Nazwa': 'ERPNext'})
+        self.act('rej1', 'rej')
+        record = self.record(instance)
+        self.assertTrue(record['is_register'])
+        self.assertEqual(record['state'], 'Aktywny wpis')
+        self.assertEqual([(a['label'], a['is_default']) for a in record['edit_actions']],
+                         [('Zapisz zmiany', True), ('Wycofaj z rejestru', False)])
+        self.assertNotIn('chosen_path', record['edit_schema']['properties'])
+        self.assertNotIn('readOnly', record['edit_schema'])
+        self.assertEqual(record['edit_data'], {'Nazwa': 'ERPNext'})
+        self.assertEqual(record['last_change']['action'], 'Utworzenie wpisu')
+        self.assertEqual(record['history'], [])
+        # nie-kandydat: karta bez trybu edycji
+        self.act('obcy', 'rej-inna')
+        self.act('autor')
+        self.assertEqual(self.record(instance)['edit_actions'], [])
+
+    def test_save_without_changes_does_nothing(self):
+        self.act('autor')
+        instance = self.start('rejestr', {'Nazwa': 'ERPNext'})
+        self.act('rej1', 'rej')
+        task_before = [t.id for t in self.open_tasks(instance)]
+        result = self.save(instance, {'Nazwa': 'ERPNext'})
+        self.assertEqual((result['result'], result['fields']), ('unchanged', []))
+        self.assertEqual([t.id for t in self.open_tasks(instance)], task_before)
+        self.assertEqual(self.record(instance)['history'], [])
+
+    def test_save_with_changes_records_fields_and_keeps_entry(self):
+        self.act('autor')
+        instance = self.start('rejestr', {'Nazwa': 'ERPNext'})
+        self.act('rej1', 'rej')
+        card = self.record(instance)
+        result = self.save(instance, {'Nazwa': 'ERPNext', 'Uwagi': 'po przeglądzie',
+                                      'Szczegóły': {'Opis': 'księgi'}},
+                           expected_lock_version=card['lock_version'], expected_task_id=card['edit_task_id'])
+        self.assertEqual(result['result'], 'saved')
+        self.assertEqual(sorted(result['fields']), ['Opis', 'Uwagi'])
+        record = self.record(instance)
+        self.assertEqual(record['state'], 'Aktywny wpis')
+        self.assertEqual(record['form_data']['Uwagi'], 'po przeglądzie')
+        self.assertEqual(record['history'][0]['action'], 'Zapisz zmiany')
+        self.assertEqual(record['history'][0]['by'], 'rej1')
+        self.assertEqual(record['last_change']['fields'], record['history'][0]['fields'])
+        self.assertEqual(len(self.open_tasks(instance)), 1)      # wpis dalej w rejestrze
+        # karta wczytana przed zapisem kogoś innego (stare zadanie edycji)
+        self.save(instance, {'Nazwa': 'ERPNext', 'Uwagi': 'x'}, expected_task_id=card['edit_task_id'], status=409)
+
+    def test_withdraw_and_permissions(self):
+        self.act('autor')
+        instance = self.start('rejestr', {'Nazwa': 'ERPNext'})
+        self.save(instance, {'Nazwa': 'Inna'}, status=403)        # autor nie jest kandydatem
+        self.act('rej1', 'rej')
+        withdraw = next(a for a in self.record(instance)['edit_actions'] if not a['is_default'])
+        result = self.save(instance, {'Nazwa': 'ERPNext'}, action=withdraw['value'])
+        self.assertEqual((result['result'], result['action']), ('action', 'Wycofaj z rejestru'))
+        record = self.record(instance)
+        self.assertEqual((record['status'], record['state']), ('completed', 'Wycofany z rejestru'))
+        self.assertEqual(record['edit_actions'], [])
+        self.save(instance, {'Nazwa': 'x'}, status=403)
+        self.save(instance, {}, action='Flow_Nieznany', status=403)
+
+    def test_inbox_hides_register_edit_task_only(self):
+        self.act('autor')
+        register = self.start('rejestr', {'Nazwa': 'ERPNext'})
+        plain = self.start('karta-start', {'Nazwa': 'Taiga'})   # model bez kartoteki
+        self.act('rej1', 'rej')
+        ids = {t['process_instance_id'] for t in self.client.get('/v1/wf/tasks/my').json()['items']}
+        self.assertNotIn(register, ids)
+        self.assertIn(plain, ids)
+        self.assertIsNotNone(self.record(register)['edit_actions'])   # edycja nadal w karcie
+        # zwykły model nie ma trybu edycji w karcie
+        self.assertFalse(self.record(plain)['is_register'])
+        self.save(plain, {'Nazwa': 'x'}, status=409)
+# -END
+
+
 if __name__ == '__main__':
     unittest.main()
