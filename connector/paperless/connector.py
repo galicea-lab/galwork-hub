@@ -280,6 +280,30 @@ class PaperlessConnector(BaseConnector):
             return int(task["related_document"])
         return duplicate_id_from_text(task.get("result"))
 
+    def find_document_by_filename(self, file_name: str,
+                                  sha256: str | None = None) -> int | None:
+        """Dokument o oryginalnej nazwie pliku - awaryjne powiązanie, gdy
+        Paperless nie zwrócił `related_document` w zadaniu.
+
+        2026-12-01: zadania `consume_file` w Paperless-ngx 2.x mają
+        `status: success`, ale `related_document`/`result` bywają puste.
+        Filtr `original_file_name__iexact` nie działa we wszystkich wersjach,
+        więc szukamy przez `query` i zawężamy po polu `original_file_name`.
+        Z `sha256` pobieramy kandydatów i porównujemy treść, żeby nie podpiąć
+        niewłaściwego duplikatu."""
+        results = self._request("get", "/api/documents/", params={
+            "query": file_name, "page_size": 20,
+        }).json().get("results") or []
+        candidates = [d for d in results
+                      if d.get("original_file_name") == file_name]
+        for document in candidates:
+            if sha256 is None:
+                return int(document["id"])
+            content = self.download_document(int(document["id"]), original=True)
+            if hashlib.sha256(content).hexdigest() == sha256:
+                return int(document["id"])
+        return None
+
     def find_document_by_checksum(self, content: bytes) -> int | None:
         """Dokument o tej samej treści - Paperless-ngx przechowuje MD5 oryginału
         (`checksum`), po którym rozpoznaje duplikaty."""

@@ -45,3 +45,4 @@ services/**
 spiffworkflow/**
 tests/**
 wf/**
+spiffworkflow.selected/**

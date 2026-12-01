@@ -8,6 +8,13 @@ przyczyn bywają niedostępne lub niewiarygodne — zob. `edr.py` niżej).
 Zakłada się system **Linux** (crontab, `bash`, aktywacja virtualenv przez
 `source venv/bin/activate`) — skrypty nie są testowane/wspierane na Windows.
 
+W instalacji **docker compose** nie używamy wrapperów `cron_*.sh` (mają
+ścieżki `/srv/...`): cron jest usługą `cron` w compose, montuje
+`deploy/cron.sh` i woła `python3 scripts/edr.py ...` w katalogu `/app`.
+Zob. `galicea/06galwork_hub/galwork/czytaj.md` i
+`galicea/06galwork_hub/galwork/deploy/cron.sh`. Karta przesyłki
+(`/kancelaria/wysylki/karta?id=...`) pokazuje status, dokumenty i UPO.
+
 ## Konwencja
 
 Każde zadanie to para plików w tym katalogu:

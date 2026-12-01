@@ -204,6 +204,30 @@ class EdrWysylkaTest(EdrWysylkaBase):
     self.assertEqual(self.send(edrc).sent, 1)
     self.assertEqual(self.instance().business_key, 'sent-2')
 
+  def test_ambiguous_send_is_not_retried(self):
+    """2026-12-01: timeout/5xx po stronie EDR = wynik niepewny.
+
+    Nie ponawiamy automatycznie (mogłoby to wysłać drugą przesyłkę), tylko
+    od razu kierujemy sprawę do "Problemu z wysyłką".
+    """
+    self.start_and_approve()
+    edrc = MagicMock()
+    edrc.send.return_value = {
+      'MessageId': '', 'Status': 'error ? HTTP 502, odpowiedź: ...',
+      'Ambiguous': True,
+    }
+
+    first = self.send(edrc)
+    self.assertEqual((first.sent, first.failed, first.deferred), (0, 1, 0))
+    self.assertEqual(edrc.send.call_count, 1)
+    self.assertIn('niepewny', self.instance().summary['send_error'])
+    self.assertEqual([t['name'] for t in self.my_tasks()], ['Problem z wysyłką'])
+
+    # kolejny przebieg nie wysyła ponownie - zadanie nie jest już w kolejce
+    second = self.send(edrc)
+    self.assertEqual(second.sent, 0)
+    self.assertEqual(edrc.send.call_count, 1)
+
   def test_corrected_shipment_relinks_documents(self):
     self.start_and_approve(document_ids=(10, 11))
     edrc = MagicMock()

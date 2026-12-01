@@ -266,7 +266,10 @@ class Edr():
         "attachments": []
     }
     for a in attachments:
-        aa=json.loads(a.model_dump_json())
+        # exclude_none: puste opcjonalne pola (np. attachmentId/fileId)
+        # muszą zostać pominięte, nie wysyłane jako null - e-Doręczenia
+        # odrzucają wtedy komunikat "Field should be empty".
+        aa=json.loads(a.model_dump_json(exclude_none=True))
         body['attachments'].append(aa)
     api = MessagesApi(self.access_token)
     result = api.postMessage(body, self.myDeliveryAddress,

@@ -7,8 +7,9 @@ import json
 import logging
 import os
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from connector.base import BaseConnector, ConnectorConfigError
@@ -339,18 +340,50 @@ def poll_submitted_documents(db: Session, paperless: PaperlessConnector, *,
     stanie `submitted` - przejście do `done`/`failed`/`duplicate`."""
     versions = db.execute(
         select(DocumentVersion)
-        .where(DocumentVersion.ingest_status == IngestStatus.SUBMITTED)
+        .where(or_(
+            DocumentVersion.ingest_status == IngestStatus.SUBMITTED,
+            # 2026-12-01: odzyskiwanie wersji błędnie oznaczonych jako failed
+            # przez porównanie statusu z wielkimi literami ("success" vs
+            # "SUCCESS") - tylko wpisy bez komunikatu błędu.
+            and_(DocumentVersion.ingest_status == IngestStatus.FAILED,
+                 DocumentVersion.ingest_error.is_(None),
+                 DocumentVersion.paperless_task_id.is_not(None)),
+        ))
         .limit(limit)
     ).scalars().all()
     handled = 0
     for version in versions:
         task = paperless.get_task(version.paperless_task_id)
-        if task is None or task.get('status') in ('PENDING', 'STARTED'):
+        # Paperless-ngx zwraca status małymi literami ("success",
+        # "pending") - porównanie z "SUCCESS" oznaczało każdą wysyłkę
+        # jako failed, mimo że dokument był już w archiwum.
+        task_status = str((task or {}).get('status') or '').lower()
+        if task is None or task_status in ('pending', 'started'):
             continue
         document = version.document
         instance = _owning_instance(db, document)
-        if task.get('status') == 'SUCCESS':
+        if task_status == 'success':
             doc_id = paperless.task_document_id(task)
+            if doc_id is None:
+                # 2026-12-01: dla `consume_file` `related_document` bywa
+                # puste - szukamy po treści ze stagingu, a potem po nazwie.
+                if version.staging_path and os.path.exists(version.staging_path):
+                    try:
+                        doc_id = paperless.find_document_by_checksum(
+                            paperless.read_staged(version.staging_path))
+                    except Exception as exc:
+                        log.warning('Wersja %s: szukanie po sumie kontrolnej: %s',
+                                    version.id, exc)
+                if doc_id is None:
+                    doc_id = paperless.find_document_by_filename(
+                        version.file_name, sha256=version.sha256)
+            if doc_id is None:
+                version.ingest_status = IngestStatus.FAILED
+                version.ingest_error = ('Paperless: zadanie zakończone sukcesem, '
+                                        'ale brak identyfikatora dokumentu')
+                db.add(version)
+                handled += 1
+                continue
             version.ingest_status = IngestStatus.DONE
             version.paperless_version_id = doc_id
             document.paperless_document_id = doc_id
@@ -438,8 +471,15 @@ def fetch_evidences(db: Session, paperless: PaperlessConnector, *, actor: Curren
     sam mechanizm stagingu/ingestu co główny list (zob. `analiza_edr.md`
     §3.2: "evidences bez child table")."""
     edrc = EdrConnector(test)
+    # 2026-12-01: tylko sprawy e-Doręczeń. Wcześniej wybieraliśmy KAŻDĄ
+    # sprawę z business_key (numery spraw innych obiegów), co kończyło się
+    # błędami 400/500 "Requested Evidence Not Found" w logu crona.
+    from wf.models import ProcessModel, ProcessModelVersion
     pending = db.execute(
         select(ProcessInstance)
+        .join(ProcessModelVersion, ProcessModelVersion.id == ProcessInstance.process_model_version_id)
+        .join(ProcessModel, ProcessModel.id == ProcessModelVersion.process_model_id)
+        .where(ProcessModel.key.in_(['edr-wysylka', 'edr-korespondencja']))
         .where(ProcessInstance.business_key.is_not(None))
         .where(ProcessInstance.status.in_(
             [ProcessInstanceStatus.RUNNING, ProcessInstanceStatus.WAITING]))
@@ -571,6 +611,15 @@ def _edr_attachment(paperless: PaperlessConnector, document: Document) -> dict:
     }
 
 
+class EdrAmbiguousError(RuntimeError):
+    """Wynik wysyłki niepewny (np. timeout/5xx/brak czytelnej odpowiedzi).
+
+    2026-12-01: NIE ponawiamy automatycznie - e-Doręczenia mogły przyjąć
+    wiadomość, a ponowienie tworzyło duplikat przesyłki. Sprawa trafia do
+    "Problemu z wysyłką" do ręcznej weryfikacji.
+    """
+
+
 def send_document(db: Session, paperless: PaperlessConnector, instance: ProcessInstance, *,
                    actor: CurrentUser, test: bool = False,
                    edrc: EdrConnector | None = None) -> str:
@@ -621,9 +670,12 @@ def send_document(db: Session, paperless: PaperlessConnector, instance: ProcessI
         attachments.append(_edr_attachment(paperless, doc))
 
     edrc = edrc or EdrConnector(test)
-    result = edrc.send(ade, subject, body, attachments)
+    result = edrc.send(ade, subject, body, attachments,
+                       recipient=summary.get('odbiorca') or '')
     message_id = result.get('MessageId')
     if not message_id:
+        if result.get('Ambiguous'):
+            raise EdrAmbiguousError(f"EDR: {result.get('Status')}")
         raise RuntimeError(f"EDR: {result.get('Status')}")
 
     instance.summary = {**summary, 'message_id': message_id, 'direction': 'out'}
@@ -632,6 +684,26 @@ def send_document(db: Session, paperless: PaperlessConnector, instance: ProcessI
     db.add(instance)
     db.commit()
     return message_id
+
+
+#: ile sekund blokujemy ponowienie, gdy inny proces właśnie wysyła
+SEND_CLAIM_TTL = 900
+
+
+def _send_claim_active(summary: dict, task_id: str) -> bool:
+    """Czy inne uruchomienie (`cron`/ręczne) właśnie wysyła to zadanie?"""
+    if summary.get('send_task_id') != task_id or summary.get('message_id'):
+        return False
+    started = summary.get('send_started_at')
+    if not started:
+        return False
+    try:
+        started_at = datetime.fromisoformat(str(started))
+    except ValueError:
+        return False
+    if started_at.tzinfo is None:
+        started_at = started_at.replace(tzinfo=UTC)
+    return datetime.now(UTC) - started_at < timedelta(seconds=SEND_CLAIM_TTL)
 
 
 @dataclass
@@ -690,11 +762,31 @@ def send_queued(db: Session, paperless: PaperlessConnector, *, actor: CurrentUse
     service = get_service()
     result = SendQueueResult()
     edrc: EdrConnector | None = None
-    for task in queued_send_tasks(db, limit=limit):
+    for candidate in queued_send_tasks(db, limit=limit):
+        # 2026-12-01: cron i ręczne `edr.py send` mogą działać równolegle.
+        # Blokada wiersza zadania serializuje je: drugi proces po zwolnieniu
+        # blokady widzi już `message_id` i nie wysyła drugi raz.
+        task = db.execute(
+            select(HumanTask).where(HumanTask.id == candidate.id).with_for_update()
+        ).scalars().first()
+        if task is None:
+            continue
+        db.refresh(task)
         instance = task.process_instance
+        db.refresh(instance)
+        if (task.status not in (HumanTaskStatus.OPEN, HumanTaskStatus.CLAIMED)
+                or instance.status != ProcessInstanceStatus.RUNNING):
+            db.commit()
+            continue
         task_id = str(task.id)
         summary = dict(instance.summary or {})
         attempts = int(summary.get('send_attempts') or 0)
+        # 2026-12-01: jeżeli inny proces (cron/ręcznie) już rozpoczął wysyłkę
+        # tego zadania, nie wysyłamy drugi raz - czekamy na jego wynik.
+        if _send_claim_active(summary, task_id):
+            db.commit()
+            result.deferred += 1
+            continue
         try:
             if summary.get('send_task_id') == task_id and summary.get('message_id'):
                 message_id = summary['message_id']
@@ -703,18 +795,35 @@ def send_queued(db: Session, paperless: PaperlessConnector, *, actor: CurrentUse
                 data = service.task_form_data(workflow, task)
                 summary.update({key: data.get(key) for key in _SEND_FIELDS if key in data})
                 summary.pop('message_id', None)
+                # znacznik "w trakcie" PRZED wysyłką: po zwolnieniu blokady
+                # drugi proces widzi go i czeka, zamiast wysyłać duplikat
+                summary['send_task_id'] = task_id
+                summary['send_started_at'] = datetime.now(UTC).isoformat()
                 instance.summary = summary
+                db.commit()
                 link_paperless_documents(db, paperless, instance,
                                          summary.get('paperless_document_ids'), actor=actor)
                 if edrc is None:
                     edrc = EdrConnector(test)
                 message_id = send_document(db, paperless, instance, actor=actor, edrc=edrc)
-                instance.summary = {**instance.summary, 'send_task_id': task_id,
-                                    'send_attempts': 0, 'send_error': ''}
+                done = {**instance.summary, 'send_task_id': task_id,
+                        'send_attempts': 0, 'send_error': ''}
+                done.pop('send_started_at', None)
+                instance.summary = done
                 db.commit()
         except ConnectorConfigError:
             db.rollback()
             raise
+        except EdrAmbiguousError as exc:
+            # Wynik niepewny: e-Doręczenia mogły przyjąć przesyłkę. Nie
+            # ponawiamy automatycznie, żeby nie wysłać duplikatu.
+            db.rollback()
+            log.error('edr_paperless.send_queued: %s -> %s', instance.id, exc)
+            _send_failed(db, service, task, actor,
+                         f'{exc} — wynik niepewny, sprawdź skrzynkę e-Doręczeń; '
+                         'nie ponawiaj automatycznie')
+            result.failed += 1
+            continue
         except ValueError as exc:
             db.rollback()
             log.warning('edr_paperless.send_queued: %s -> %s', instance.id, exc)
@@ -730,8 +839,10 @@ def send_queued(db: Session, paperless: PaperlessConnector, *, actor: CurrentUse
                 _send_failed(db, service, task, actor, str(exc))
                 result.failed += 1
             else:
-                instance.summary = {**(instance.summary or {}), 'send_attempts': attempts,
-                                    'send_error': str(exc)}
+                failed = {**(instance.summary or {}), 'send_attempts': attempts,
+                          'send_error': str(exc)}
+                failed.pop('send_started_at', None)
+                instance.summary = failed
                 db.commit()
                 result.deferred += 1
             continue
@@ -743,7 +854,9 @@ def send_queued(db: Session, paperless: PaperlessConnector, *, actor: CurrentUse
 
 def _send_failed(db: Session, service, task: HumanTask, actor: CurrentUser, error: str) -> None:
     instance = task.process_instance
-    instance.summary = {**(instance.summary or {}), 'send_attempts': 0, 'send_error': error}
+    summary = {**(instance.summary or {}), 'send_attempts': 0, 'send_error': error}
+    summary.pop('send_started_at', None)
+    instance.summary = summary
     db.commit()
     service.complete_task(db, task, actor, {
         'message_id': '', 'send_error': error, 'chosen_path': SEND_FAILED_PATH})

@@ -134,10 +134,11 @@ class EdrConnector():
       log.exception('connector.edoreczenia.search: %s', e)
     return result
 
-  def send(self, ade, subject, body, atts=[]):
-    from connector.edoreczenia.ua_model import AttachmentSend, File, FileMetadata
+  def send(self, ade, subject, body, atts=[], recipient=''):
+    from connector.edoreczenia.ua_model import Attachment, FileData, FileMetadata
     a = []
-    order = 1
+    # numeracja załączników od 0 - zgodnie z przykładem API e-Doręczeń
+    order = 0
     for att in atts:
       filename = unix_name(att['filename'])
       if filename[-4:] == '.zip':
@@ -170,28 +171,59 @@ class EdrConnector():
         contentType = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
       else:
         contentType = att['contentType'] if 'contentType' in att else 'application/pdf'
+      # 2026-12-01: przy wysyłce nowej wiadomości e-Doręczenia wymagają
+      # INNEGO zestawu pól niż przy załączniku do wiadomości roboczej:
+      #   * `attachmentId` - musi być PUSTE ("Field should be empty"),
+      #   * `fileMetadata.fileId` - jest WYMAGANE ("Missing required field").
+      # Dlatego attachmentId pomijamy, a fileId ustawiamy na identyfikator
+      # dokumentu z huba (unikalny w obrębie sprawy).
       metadata = FileMetadata(fileId=att['uuid'],
                               filename=filename,
                               contentType=contentType,
                               description=att['description'])
-      file = File(fileMetadata=metadata, file=att['file64'])
-      a.append(AttachmentSend(AttachmentId=att['uuid'], order=order, file=file))
+      file = FileData(fileMetadata=metadata, file=att['file64'])
+      a.append(Attachment(order=order, file=file))
       order += 1
     try:
-      ret = self.edr.WysylanieWiadomosci(ade, subject, body, a)
-      msg = json.loads(ret.data)
+      ret = self.edr.WysylanieWiadomosci(ade, subject, body, a, recipient=recipient)
+      status = getattr(ret, 'status', None)
+      raw = getattr(ret, 'data', None)
+      # 2026-12-01: `WysylanieWiadomosci` woła API z `_preload_content=False`,
+      # więc `ret.data` jest None do chwili `read()`. Wcześniej json.loads(None)
+      # kończył się "error ?", mimo że e-Doręczenia przyjęły wiadomość - stąd
+      # ponowienia i duplikaty.
+      if raw is None and hasattr(ret, 'read'):
+        raw = ret.read()
       try:
+        if isinstance(raw, bytes):
+          raw = raw.decode('utf-8', 'replace')
+        msg = json.loads(raw) if raw else None
+      except Exception:
+        msg = None
+      if isinstance(msg, dict) and msg.get('Messages'):
         return msg['Messages'][0]
-      except Exception:
-        pass
-      try:
-        return {'MessageId': '',
-                'AddresseeADE': '',
-                'Status': 'error ' + msg['error'] + ' ' + msg["error_description"]}
-      except Exception:
-        return {'MessageId': '', 'AddresseeADE': '', 'Status': 'error ?'}
+      if isinstance(msg, dict) and msg.get('error'):
+        return {'MessageId': '', 'AddresseeADE': '',
+                'Status': 'error %s %s' % (msg.get('error'), msg.get('error_description')),
+                'Ambiguous': False}
+      # 2xx bez czytelnego MessageId albo nieznany kształt odpowiedzi:
+      # żądanie MOGŁO zostać przyjęte - nie ponawiamy automatycznie.
+      log.error('connector.edoreczenia.send: niejednoznaczna odpowiedź '
+                '(HTTP %s): %r', status, raw)
+      return {'MessageId': '', 'AddresseeADE': '',
+              'Status': 'error ? HTTP %s, odpowiedź: %r' % (status, raw),
+              'Ambiguous': True}
     except Exception as e:
-      return {'MessageId': '', 'AddresseeADE': '', 'Status': 'error %s' % e}
+      status = getattr(e, 'status', None) or getattr(e, 'status_code', None)
+      # 4xx (poza timeoutem/429) = serwer odrzucił przed wysłaniem; można
+      # ponowić po poprawce. Timeout/5xx/sieć = wynik niepewny.
+      ambiguous = not (isinstance(status, int) and 400 <= status < 500
+                       and status not in (408, 429))
+      body = getattr(e, 'body', None)
+      log.exception('connector.edoreczenia.send: %s (HTTP %s)', e, status)
+      return {'MessageId': '', 'AddresseeADE': '',
+              'Status': 'error %s%s' % (e, (' / ' + str(body)) if body else ''),
+              'Ambiguous': ambiguous}
 
   def inbox(self):
     result = []

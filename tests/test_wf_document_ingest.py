@@ -57,6 +57,11 @@ class ConsumingPaperless:
         from connector.paperless.connector import PaperlessConnector
         return PaperlessConnector.duplicate_document_id(task)
 
+    @staticmethod
+    def task_document_id(task):
+        from connector.paperless.connector import PaperlessConnector
+        return PaperlessConnector.task_document_id(task)
+
     def find_document_by_checksum(self, content):
         self.checksum_lookups += 1
         return next((doc_id for doc_id, data in self.archive.items() if data == content), None)
@@ -139,6 +144,20 @@ class DocumentIngestTest(_Base):
         from wf.services.process_service import get_service
         get_service()  # bez cyklu importów
         document_ingest.poll_submitted(self.db, paperless, actor=self.current_user)
+
+    def test_success_with_lowercase_status_links_document(self):
+        """2026-12-01: Paperless zwraca `status: success` małymi literami.
+
+        Wcześniejsze porównanie z `SUCCESS` oznaczało udane zadanie jako
+        failed i dokument nie miał treści do pobrania.
+        """
+        document_id = self.submitted()
+        self.poll(ConsumingPaperless(self.paperless, {
+            'status': 'success', 'related_document': 42}))
+        version = self.version(document_id)
+        self.assertEqual((version.ingest_status.value, version.paperless_version_id),
+                         ('done', 42))
+        self.assertEqual(version.document.paperless_document_id, 42)
 
     def test_duplicate_points_to_existing_document(self):
         from wf.services import instance_documents

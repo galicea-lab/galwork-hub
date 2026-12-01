@@ -3,9 +3,9 @@
 This repository is a read-only release mirror of the private Galwork
 development repository.
 
-- Source commit: `88edbbdbb17860ae6d52e382bf4e9a8a16f51c7d`
-- Release tag: `v0.1.8`
+- Source commit: `a374816b639f6f45a23f97ddcbf355e09c6ca6e9`
+- Release tag: `v0.1.9`
 - Source: https://code.galicea.org/labc/galwork-hub
-- Generated: 2026-12-01T10:44:24.516Z
+- Generated: 2026-12-01T14:32:47.765Z
 
 Do not commit here. Changes are published from tagged releases.
